@@ -2,7 +2,13 @@ package com.javaoffers.balance.partition;
 
 /**
  * Partition. Abstract data on machines every day
+ * create by cmj.
  */
 public interface Partition {
-    //策略
+    /**
+     * Get the partition ID。
+     *
+     */
+    int getPartitionId();
+
 }
