@@ -1,4 +1,4 @@
-package com.javaoffers.balance.partition;
+package com.javaoffers.balance.spi.partition;
 
 /**
  * Partition. Abstract data on machines every day

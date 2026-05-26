@@ -1,4 +1,4 @@
-package com.javaoffers.balance.role;
+package com.javaoffers.balance.spi.role;
 
 /**
  * Coordinator. Used to control shard equalization.
