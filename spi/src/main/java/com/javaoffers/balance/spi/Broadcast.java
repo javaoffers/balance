@@ -6,6 +6,12 @@ package com.javaoffers.balance.spi;
 public interface Broadcast<T> {
 
     /**
+     *
+     * The serial number of this broadcast. This only increases in number.
+     */
+    int getSeq();
+
+    /**
      * command.
      * @return
      */

@@ -19,10 +19,9 @@
 
         <!-- Source: https://mvnrepository.com/artifact/org.apache.curator/curator-recipes -->
         <dependency>
-            <groupId>org.apache.curator</groupId>
-            <artifactId>curator-recipes</artifactId>
-            <version>5.9.0</version>
-            <scope>compile</scope>
+            <groupId>com.javaoffers</groupId>
+            <artifactId>spi</artifactId>
+            <version>1.0-SNAPSHOT</version>
         </dependency>
     </dependencies>
 

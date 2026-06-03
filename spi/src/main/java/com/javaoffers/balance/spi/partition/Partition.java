@@ -11,4 +11,9 @@ public interface Partition {
      */
     int getPartitionId();
 
+    /**
+     * Obtain the owner.
+     */
+    String getOwner();
+
 }

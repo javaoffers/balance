@@ -5,7 +5,7 @@ package com.javaoffers.balance.spi.role;
  * create by cmj.
  *
  */
-public interface Participant {
+public interface Participant<T> {
 
     /**
      * Receive the broadcast.
@@ -16,4 +16,19 @@ public interface Participant {
      * Response.
      */
     void ack();
+
+    /**
+     * get data.
+     */
+    T getData();
+
+    /**
+     *获取参与者id.
+     */
+    String getParticipantId();
+
+    /**
+     * balanceId.
+     */
+    String getBalanceId();
 }

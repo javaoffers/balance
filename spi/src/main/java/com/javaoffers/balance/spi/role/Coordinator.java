@@ -8,7 +8,7 @@ package com.javaoffers.balance.spi.role;
  * Use two-stage advertising. Ensure the consistency of sharding of the cluster
  *
  */
-public interface Coordinator {
+public interface Coordinator<T> {
 
     /**
      * Sharding.
@@ -19,4 +19,19 @@ public interface Coordinator {
      * Broadcasting.
      */
     void broadcast();
+
+    /**
+     * get data.
+     */
+    T getData();
+
+    /**
+     *获取参与者id.
+     */
+    String getCoordinatorId();
+
+    /**
+     * balanceId.
+     */
+    String getBalanceId();
 }

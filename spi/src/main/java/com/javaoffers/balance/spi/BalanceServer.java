@@ -13,15 +13,14 @@ public interface BalanceServer<T> {
 
     /**
      * Create coordinators.
-     * @param coordinatorId
+     * @param coordinatorId The entire service must be the same
      * @return
      */
     boolean createCoordinator(String coordinatorId, T data);
 
-
     /**
      * Create Participant.
-     * @param participantId
+     * @param participantId The entire service is different. You can also specify it as host
      * @return
      */
     boolean createParticipant(String participantId, T data);
