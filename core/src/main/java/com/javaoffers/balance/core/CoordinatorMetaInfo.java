@@ -1,5 +1,7 @@
 package com.javaoffers.balance.core;
 
+import com.google.gson.Gson;
+import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Broadcast;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.partition.Partition;
@@ -20,5 +22,24 @@ public class CoordinatorMetaInfo {
      */
     private Broadcast<List<Partition>> broadcast;
 
+    @Override
+    public String toString() {
+        return GsonUtils.toJson(this);
+    }
 
+    public String getHost() {
+        return host;
+    }
+
+    public void setHost(String host) {
+        this.host = host;
+    }
+
+    public Broadcast<List<Partition>> getBroadcast() {
+        return broadcast;
+    }
+
+    public void setBroadcast(Broadcast<List<Partition>> broadcast) {
+        this.broadcast = broadcast;
+    }
 }

@@ -1,5 +1,6 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.utils.NetUtils;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.role.Role;
 
@@ -30,7 +31,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     /**
      * start balance server
      */
-    public void start(){
+    public void start() {
 
         if(this.balanceServerConfiguration == null){
             throw new IllegalStateException("balanceServerConfiguration is null");
@@ -39,13 +40,32 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         //Initialize the balanceID namespace
         createBalance(this.balanceServerConfiguration.getBalanceId(), balanceServerConfiguration.getBalanceName());
 
-        //Begin to seize the coordinator
-        String coordinatorId = this.balanceServerConfiguration.getCoordinatorId();
-        if(createCoordinator(coordinatorId, )){
+        //Start trying to join the cluster as coordinator
+        boolean coordinator = tryAsCoordinator();
 
-        }
+        //Start trying to join the cluster as participant
 
-    };
+    }
+
+    /**
+     * Start trying to join the cluster as coordinator
+     */
+    private boolean tryAsCoordinator() {
+
+        CoordinatorMetaInfo coordinatorMetaInfo = new CoordinatorMetaInfo();
+        coordinatorMetaInfo.setHost(NetUtils.getIp());
+
+        //Competition coordinator node
+        boolean ok = createCoordinator(balanceServerConfiguration.getCoordinatorId(), coordinatorMetaInfo.toString());
+
+        //If the coordinator succeeds then to le
+
+
+        return true;
+    }
+
+
+
 
     private CoordinatorMetaInfo buildCoordinatorMetaInfo(String coordinatorId){
 
