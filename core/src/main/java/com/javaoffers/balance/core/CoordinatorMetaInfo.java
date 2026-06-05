@@ -6,7 +6,10 @@ import com.javaoffers.balance.spi.Broadcast;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.partition.Partition;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * CoordinatorMetaInfo.
@@ -18,9 +21,17 @@ public class CoordinatorMetaInfo {
     private String host;
 
     /**
-     * broadcast info.
+     * Advertisement serial number.
+     * If the current role is COORDINATOR. This data is effective
      */
-    private Broadcast<List<Partition>> broadcast;
+    private AtomicInteger broadcastSeq = new AtomicInteger(0);
+
+    /**
+     * key: partitionID.
+     * value: participantID.
+     */
+    private Map<Integer, String> partitionsDesignation = new HashMap<>();
+
 
     @Override
     public String toString() {
@@ -35,11 +46,5 @@ public class CoordinatorMetaInfo {
         this.host = host;
     }
 
-    public Broadcast<List<Partition>> getBroadcast() {
-        return broadcast;
-    }
 
-    public void setBroadcast(Broadcast<List<Partition>> broadcast) {
-        this.broadcast = broadcast;
-    }
 }

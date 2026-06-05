@@ -1,5 +1,8 @@
 package com.javaoffers.balance.spi;
 
+import com.javaoffers.balance.spi.listener.CoordinatorListener;
+import com.javaoffers.balance.spi.listener.ParticipantListener;
+
 /**
  * @author cmj
  */
@@ -26,8 +29,13 @@ public interface BalanceServer<T> {
     boolean createParticipant(String participantId, T data);
 
     /**
-     * 添加监听者
+     * Add listeners
      */
-    void addListener();
+    void listenerParticipant(ParticipantListener<T> participantListener);
+
+    /**
+     * Monitoring coordinator
+     */
+    void listenerCoordinator(CoordinatorListener<T> coordinatorListener);
 
 }

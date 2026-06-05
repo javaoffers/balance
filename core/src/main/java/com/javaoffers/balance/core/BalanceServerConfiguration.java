@@ -30,12 +30,12 @@ public class BalanceServerConfiguration {
     /**
      * coordinatorListener
      */
-    private CoordinatorListener<?> coordinatorListener;
+    private CoordinatorListener<String> coordinatorListener;
 
     /**
      * participantListener
      */
-    private ParticipantListener<?> participantListener;
+    private ParticipantListener<String> participantListener;
 
 
     public BalanceServerConfiguration() {
@@ -69,15 +69,15 @@ public class BalanceServerConfiguration {
         return coordinatorListener;
     }
 
-    public void setCoordinatorListener(CoordinatorListener<?> coordinatorListener) {
+    public void setCoordinatorListener(CoordinatorListener<String> coordinatorListener) {
         this.coordinatorListener = coordinatorListener;
     }
 
-    public ParticipantListener<?> getParticipantListener() {
+    public ParticipantListener<String> getParticipantListener() {
         return participantListener;
     }
 
-    public void setParticipantListener(ParticipantListener<?> participantListener) {
+    public void setParticipantListener(ParticipantListener<String> participantListener) {
         this.participantListener = participantListener;
     }
 
