@@ -3,16 +3,30 @@ package com.javaoffers.balance.core;
 import com.javaoffers.balance.core.utils.NetUtils;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.listener.ParticipantListener;
+import com.javaoffers.balance.spi.role.Coordinator;
+import com.javaoffers.balance.spi.role.Participant;
 import com.javaoffers.balance.spi.role.Role;
 
 import java.io.File;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * AbstractBalanceServer.
+ * struct:
+ *  /balance-server/balanceId-xx/coordinator
+ *  /balance-server/balanceId-xx/participants
+ *  /balance-server/balanceId-xx/participants/participant-instance-id
+ *
+ *
  */
 public abstract class AbstractBalanceServer implements BalanceServer<String> {
-    public static String BALANCE_SERVER = "/balance-server/";
+    public static final String BALANCE_SERVER = "/balance-server/";
+    public static final String COORDINATOR_S = "coordinator";
+    public static final String PARTICIPANTS_S = "participants";
+
     /**
      * Configuration information.
      */
@@ -23,11 +37,40 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      */
     private volatile Role role = Role.NODE;
 
+    /**
+     * broadcast seq . Atomic increase.
+     */
+    private AtomicLong seq = new AtomicLong(0);
+
+    /**
+     * BalanceNameSpace
+     * /balance-server/balanceId-xx/
+     */
+    private String balanceNameSpace;
+
+    /**
+     * ParticipantNameSpace
+     * /balance-server/balanceId-xx/coordinator
+     */
+    private String participantNameSpace;
+
+    /**
+     * CoordinatorNameSpace.
+     * /balance-server/balanceId-xx/participants.
+     * Only true coordinators can use it.
+     */
+    private String coordinatorNameSpace;
+
+    /**
+     * consistencyCheckExecutor.
+     * Responsible for checking the status of the entire cluster
+     */
+    private ExecutorService consistencyCheckExecutor = Executors.newFixedThreadPool(1);
 
     /**
      * start balance server
      */
-    public void start() {
+    public synchronized void start() {
 
         if (this.balanceServerConfiguration == null) {
             throw new IllegalStateException("balanceServerConfiguration is null");
@@ -40,23 +83,48 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         boolean coordinator = tryAsCoordinator();
 
         //Start trying to join the cluster as participant
+        if(!coordinator) {
+            //clean Coordinator
+            cleanCoordinator();
+            //start trying to join the cluster as participant
+            tryAsParticipant();
+        }
 
+        //Initiate final consistency checks
+        doWork();
+    }
+
+    private void doWork() {
+        consistencyCheckExecutor.s
+    }
+
+    private void tryAsParticipant() {
+        String participantId = this.participantNameSpace+"/"+this.balanceServerConfiguration.getParticipantId();
+        ParticipantMetaInfo participantMetaInfo = new ParticipantMetaInfo();
+        participantMetaInfo.setHost(NetUtils.getIp());
+
+        //create Participant
+        createParticipant(participantId, participantMetaInfo.toString());
+
+        //listen Coordinator
+        listenerCoordinator(this.balanceServerConfiguration.getCoordinatorListener());
     }
 
     @Override
     public boolean createBalance(String balanceId, String data) {
-        String balanceServer = buildBalanceNameSpace(balanceId);
-        createBalanceNameSpace(balanceServer, data);
-        createParticipantNameSpace(getParticipantNameSpace(balanceServer, this.balanceServerConfiguration.getParticipantId()));
+        // /balance-server/balanceId-xx
+        this.balanceNameSpace = BALANCE_SERVER + balanceId;
+        //create /balance-server/balanceId-xx/coordinator
+        this.coordinatorNameSpace = this.balanceNameSpace + "/"+ COORDINATOR_S;
+        //create /balance-server/balanceId-xx/participants
+        this.participantNameSpace = this.balanceNameSpace + "/"+ PARTICIPANTS_S;
+
+        //create /balance-server/balanceId-xx/
+        createBalanceNameSpace(this.balanceNameSpace, data);
+        //create ParticipantNameSpace
+        createParticipantNameSpace(this.participantNameSpace);
+
         return true;
-    }
-
-    private String buildBalanceNameSpace(String balanceId) {
-        return  BALANCE_SERVER + balanceId;
-    }
-
-    private String getParticipantNameSpace(String balanceServer, String participantId) {
-        return balanceServer + "/" + participantId;
     }
 
     /**
@@ -68,26 +136,52 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         coordinatorMetaInfo.setHost(NetUtils.getIp());
 
         //Competition coordinator node
-        boolean ok = createCoordinator(balanceServerConfiguration.getCoordinatorId(), coordinatorMetaInfo.toString());
+        boolean ok = createCoordinator(this.coordinatorNameSpace, coordinatorMetaInfo.toString());
 
         //If the coordinator succeeds then to Listens
         if (ok) {
+            //lean participant content when participant become to coordinator
+            cleanParticipant();
+
             //listenParticipant
-            listenerParticipant(balanceServerConfiguration.getParticipantListener());
+            listenerParticipant(this.balanceServerConfiguration.getParticipantListener());
 
+            //role
+            this.role = Role.COORDINATOR;
 
+            //同步整个集群中最大的maxSeq + 256
+            seq.set(this.getMaxBroadcastSeq() + 256);
         }
 
-        return true;
+        return ok;
     }
 
-    public void listenerParticipant(ParticipantListener<String> participantListener) {
-
+    public BalanceServerConfiguration getBalanceServerConfiguration() {
+        return balanceServerConfiguration;
     }
 
+    public Role getRole() {
+        return role;
+    }
 
-    private CoordinatorMetaInfo buildCoordinatorMetaInfo(String coordinatorId) {
+    public AtomicLong getSeq() {
+        return seq;
+    }
 
+    public String getBalanceNameSpace() {
+        return balanceNameSpace;
+    }
+
+    public String getParticipantNameSpace() {
+        return participantNameSpace;
+    }
+
+    public String getCoordinatorNameSpace() {
+        return coordinatorNameSpace;
+    }
+
+    public ExecutorService getConsistencyCheckExecutor() {
+        return consistencyCheckExecutor;
     }
 
     /**
@@ -97,7 +191,26 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      */
     abstract int getMaxBroadcastSeq();
 
+    /**
+     * create /balance-server/balanceId-xx/
+     * @param balanceId balanceId-xx
+     * @param data data
+     */
     abstract void createBalanceNameSpace(String balanceId, String data);
 
+    /**
+     * create /balance-server/balanceId-xx/participantId-xx
+     * @param participantId participantId-xx
+     */
     abstract void createParticipantNameSpace(String participantId);
+
+    /**
+     *  clean Participant.
+     */
+    abstract void cleanParticipant() ;
+
+    /**
+     * clean Coordinator.
+     */
+    abstract void cleanCoordinator() ;
 }

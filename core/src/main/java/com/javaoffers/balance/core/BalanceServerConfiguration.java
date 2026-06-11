@@ -2,6 +2,8 @@ package com.javaoffers.balance.core;
 
 import com.javaoffers.balance.spi.listener.CoordinatorListener;
 import com.javaoffers.balance.spi.listener.ParticipantListener;
+import com.javaoffers.balance.spi.role.Coordinator;
+import com.javaoffers.balance.spi.role.Participant;
 
 /**
  * BalanceServerConfiguration
@@ -18,12 +20,12 @@ public class BalanceServerConfiguration {
     private String balanceName;
 
     /**
-     * coordinatorId.
+     * coordinatorId. USUALLY as host or ip
      */
     private String coordinatorId;
 
     /**
-     * participantId.
+     * participantId. USUALLY as host or ip
      */
     private String participantId;
 
@@ -37,55 +39,61 @@ public class BalanceServerConfiguration {
      */
     private ParticipantListener<String> participantListener;
 
+    /**
+     * coordinator.
+     */
+    private Coordinator<String> coordinator;
 
-    public BalanceServerConfiguration() {
+    /**
+     * participant
+     */
+    private Participant<String> participant;
+
+    //BalanceServerConfiguration
+    public BalanceServerConfiguration(String balanceId, String balanceName,
+                                      String coordinatorId, String participantId,
+                                      CoordinatorListener<String> coordinatorListener,
+                                      ParticipantListener<String> participantListener,
+                                      Coordinator<String> coordinator, Participant<String> participant) {
+        this.balanceId = balanceId;
+        this.balanceName = balanceName;
+        this.coordinatorId = coordinatorId;
+        this.participantId = participantId;
+        this.coordinatorListener = coordinatorListener;
+        this.participantListener = participantListener;
+        this.coordinator = coordinator;
+        this.participant = participant;
     }
 
     public String getBalanceId() {
         return balanceId;
     }
 
-    public void setBalanceId(String balanceId) {
-        this.balanceId = balanceId;
+    public String getBalanceName() {
+        return balanceName;
     }
 
     public String getCoordinatorId() {
         return coordinatorId;
     }
 
-    public void setCoordinatorId(String coordinatorId) {
-        this.coordinatorId = coordinatorId;
-    }
-
     public String getParticipantId() {
         return participantId;
     }
 
-    public void setParticipantId(String participantId) {
-        this.participantId = participantId;
-    }
-
-    public CoordinatorListener<?> getCoordinatorListener() {
+    public CoordinatorListener<String> getCoordinatorListener() {
         return coordinatorListener;
-    }
-
-    public void setCoordinatorListener(CoordinatorListener<String> coordinatorListener) {
-        this.coordinatorListener = coordinatorListener;
     }
 
     public ParticipantListener<String> getParticipantListener() {
         return participantListener;
     }
 
-    public void setParticipantListener(ParticipantListener<String> participantListener) {
-        this.participantListener = participantListener;
+    public Coordinator<String> getCoordinator() {
+        return coordinator;
     }
 
-    public String getBalanceName() {
-        return balanceName;
-    }
-
-    public void setBalanceName(String balanceName) {
-        this.balanceName = balanceName;
+    public Participant<String> getParticipant() {
+        return participant;
     }
 }

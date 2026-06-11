@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * CoordinatorMetaInfo.
@@ -24,7 +25,7 @@ public class CoordinatorMetaInfo {
      * Advertisement serial number.
      * If the current role is COORDINATOR. This data is effective
      */
-    private AtomicInteger broadcastSeq = new AtomicInteger(0);
+    private AtomicLong broadcastSeq = new AtomicLong(0);
 
     /**
      * key: partitionID.
