@@ -6,6 +6,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ParticipantMetaInfo {
+
+    /**
+     * server id.
+     */
+    private String participantId;
+
     /**
      * ip or host of Participant.
      */
@@ -50,5 +56,13 @@ public class ParticipantMetaInfo {
     @Override
     public String toString() {
         return GsonUtils.toJson(this);
+    }
+
+    public String getParticipantId() {
+        return participantId;
+    }
+
+    public void setParticipantId(String participantId) {
+        this.participantId = participantId;
     }
 }

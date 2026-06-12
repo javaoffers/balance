@@ -3,6 +3,8 @@ package com.javaoffers.balance.spi;
 import com.javaoffers.balance.spi.listener.CoordinatorListener;
 import com.javaoffers.balance.spi.listener.ParticipantListener;
 
+import java.util.Set;
+
 /**
  * @author cmj
  */
@@ -22,6 +24,20 @@ public interface BalanceServer<T> {
     boolean createCoordinator(String coordinatorId, T data);
 
     /**
+     *  update Coordinator
+     * @param coordinatorId coordinatorId
+     * @param data data
+     * @return
+     */
+    boolean updateCoordinator(String coordinatorId, T data);
+
+    /**
+     * read coordinator meta info. Every reading is the latest data.
+     * @return
+     */
+    T syncCoordinatorMetaInfo();
+
+    /**
      * Create Participant.
      * @param participantId The entire service is different. You can also specify it as host
      * @return
@@ -29,12 +45,23 @@ public interface BalanceServer<T> {
     boolean createParticipant(String participantId, T data);
 
     /**
-     * Add listeners
+     * read Participant meta info. Every reading is the latest data.
+     * @return
+     */
+    T syncParticipantMetaInfo();
+
+    /**
+     * Read all the ids of the participants.
+     */
+    Set<String> syncParticipantIds();
+
+    /**
+     * Add listeners. Maintain idempotency.
      */
     void listenerParticipant(ParticipantListener<T> participantListener);
 
     /**
-     * Monitoring coordinator
+     * Monitoring coordinator. Maintain idempotency.
      */
     void listenerCoordinator(CoordinatorListener<T> coordinatorListener);
 

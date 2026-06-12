@@ -1,5 +1,7 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.task.ConsistencyCheckTask;
+import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.core.utils.NetUtils;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.listener.ParticipantListener;
@@ -63,9 +65,21 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
     /**
      * consistencyCheckExecutor.
-     * Responsible for checking the status of the entire cluster
+     * Responsible for checking the status of the entire cluster。
+     * Any processing is executed by workExecutor. Include listener processing.
+     * so No concurrency issues will occur for this balance server.
      */
-    private ExecutorService consistencyCheckExecutor = Executors.newFixedThreadPool(1);
+    private ExecutorService workExecutor = Executors.newFixedThreadPool(1);
+
+    /**
+     * coordinatorMetaInfo. Only if the current role is COORDINATOR will have this data
+     */
+    private CoordinatorMetaInfo coordinatorMetaInfo;
+
+    /**
+     * participantMetaInfo. Only if the current role is PARTICIPANT will have this data
+     */
+    private ParticipantMetaInfo participantMetaInfo;
 
     /**
      * start balance server
@@ -95,10 +109,20 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     }
 
     private void doWork() {
-        consistencyCheckExecutor.s
+        workExecutor.submit(new ConsistencyCheckTask(this));
     }
 
+    /**
+     * Create participant information
+     */
     private void tryAsParticipant() {
+
+        //Check if you are a participant
+        boolean pc = checkIsParticipant();
+        if(pc){
+            return;
+        }
+
         String participantId = this.participantNameSpace+"/"+this.balanceServerConfiguration.getParticipantId();
         ParticipantMetaInfo participantMetaInfo = new ParticipantMetaInfo();
         participantMetaInfo.setHost(NetUtils.getIp());
@@ -109,6 +133,17 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         //listen Coordinator
         listenerCoordinator(this.balanceServerConfiguration.getCoordinatorListener());
     }
+
+    private  boolean checkIsParticipant(){
+        String pc = this.syncParticipantMetaInfo();
+        if(pc == null){
+            return false;
+        }
+        ParticipantMetaInfo participantMetaInfo = GsonUtils.gson.fromJson(pc, ParticipantMetaInfo.class);
+
+        return participantMetaInfo.getParticipantId().equalsIgnoreCase(this.)
+    }
+
 
     @Override
     public boolean createBalance(String balanceId, String data) {
@@ -135,6 +170,12 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         CoordinatorMetaInfo coordinatorMetaInfo = new CoordinatorMetaInfo();
         coordinatorMetaInfo.setHost(NetUtils.getIp());
 
+        //check is coordinator
+        boolean coor = checkIsCoordinator();
+        if(coor) {
+            return coor;
+        }
+
         //Competition coordinator node
         boolean ok = createCoordinator(this.coordinatorNameSpace, coordinatorMetaInfo.toString());
 
@@ -142,6 +183,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         if (ok) {
             //lean participant content when participant become to coordinator
             cleanParticipant();
+
+            this.coordinatorMetaInfo = coordinatorMetaInfo;
 
             //listenParticipant
             listenerParticipant(this.balanceServerConfiguration.getParticipantListener());
@@ -154,6 +197,28 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         }
 
         return ok;
+    }
+
+    private boolean checkIsCoordinator() {
+        if(this.coordinatorMetaInfo == null){
+            return false;
+        }
+        String mi = syncCoordinatorMetaInfo();
+        if(mi==null){
+            return false;
+        }
+        CoordinatorMetaInfo scm = GsonUtils.gson.fromJson(mi, CoordinatorMetaInfo.class);
+
+        return this.coordinatorMetaInfo.getCoordinatorId().equalsIgnoreCase(scm.getCoordinatorId());
+    }
+
+    /**
+     * update Coordinator
+     * @param data data
+     * @return
+     */
+    public boolean updateCoordinator( String data) {
+        return updateCoordinator(this.coordinatorNameSpace, data);
     }
 
     public BalanceServerConfiguration getBalanceServerConfiguration() {
@@ -180,8 +245,12 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         return coordinatorNameSpace;
     }
 
-    public ExecutorService getConsistencyCheckExecutor() {
-        return consistencyCheckExecutor;
+    public CoordinatorMetaInfo getCoordinatorMetaInfo() {
+        return coordinatorMetaInfo;
+    }
+
+    public ParticipantMetaInfo getParticipantMetaInfo() {
+        return participantMetaInfo;
     }
 
     /**
