@@ -26,7 +26,7 @@ public class ConsistencyCheckTask extends BalanceTask {
                 if(coordinatorInfo != null){
                     CoordinatorMetaInfo synCm = GsonUtils.gson.fromJson(coordinatorInfo, CoordinatorMetaInfo.class);
                     CoordinatorMetaInfo cm = balanceServer.getCoordinatorMetaInfo();
-                    if(!synCm.getCoordinatorId().equals(cm.getCoordinatorId())){
+                    if(!synCm.getCoordinatorId().equals(cm.getCoordinatorId())) {
                         //reset server.
                         balanceServer.start();
                     }else{
@@ -40,13 +40,18 @@ public class ConsistencyCheckTask extends BalanceTask {
                         }
                     }
                     return;
+                }else{
+                    //reset server.
+                    balanceServer.start();
                 }
                 break;
             case PARTICIPANT:
-
-
-
-
+                //检查一下coordinate在不在
+                String participantMetaInfo = balanceServer.syncParticipantMetaInfo();
+                String coordinatorMetaInfo = balanceServer.syncCoordinatorMetaInfo();
+                if(participantMetaInfo == null || coordinatorMetaInfo == null){
+                    balanceServer.start();
+                }
                 break;
             default:
                 break;

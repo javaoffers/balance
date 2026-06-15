@@ -1,5 +1,7 @@
 package com.javaoffers.balance.spi.role;
 
+import com.javaoffers.balance.spi.exception.BroadcastException;
+
 /**
  * Coordinator. Used to control shard equalization.
  * create by cmj.
@@ -18,7 +20,7 @@ public interface Coordinator<T> {
     /**
      * Broadcasting.
      */
-    void broadcast();
+    void broadcast() throws BroadcastException;
 
     /**
      * get data.

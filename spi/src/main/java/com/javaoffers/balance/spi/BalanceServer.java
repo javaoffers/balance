@@ -58,11 +58,11 @@ public interface BalanceServer<T> {
     /**
      * Add listeners. Maintain idempotency.
      */
-    void listenerParticipant(ParticipantListener<T> participantListener);
+    void listenerParticipant(ParticipantListener<?> participantListener);
 
     /**
      * Monitoring coordinator. Maintain idempotency.
      */
-    void listenerCoordinator(CoordinatorListener<T> coordinatorListener);
+    void listenerCoordinator(CoordinatorListener<?> coordinatorListener);
 
 }

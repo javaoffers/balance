@@ -1,5 +1,6 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.task.BroadcastTask;
 import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.core.utils.NetUtils;
@@ -90,6 +91,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
             throw new IllegalStateException("balanceServerConfiguration is null");
         }
 
+        this.role = Role.NODE;
+
         //Initialize the balanceID namespace
         createBalance(this.balanceServerConfiguration.getBalanceId(), balanceServerConfiguration.getBalanceName());
 
@@ -98,6 +101,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
         //Start trying to join the cluster as participant
         if(!coordinator) {
+            //set role
+            role = Role.PARTICIPANT;
             //clean Coordinator
             cleanCoordinator();
             //start trying to join the cluster as participant
@@ -110,6 +115,9 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
     private void doWork() {
         workExecutor.submit(new ConsistencyCheckTask(this));
+        if(role == Role.COORDINATOR){
+            workExecutor.submit(new BroadcastTask(this));
+        }
     }
 
     /**
@@ -141,7 +149,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         }
         ParticipantMetaInfo participantMetaInfo = GsonUtils.gson.fromJson(pc, ParticipantMetaInfo.class);
 
-        return participantMetaInfo.getParticipantId().equalsIgnoreCase(this.)
+        return participantMetaInfo.getParticipantId().equalsIgnoreCase(this.participantMetaInfo.getParticipantId());
     }
 
 
@@ -215,7 +223,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     /**
      * update Coordinator
      * @param data data
-     * @return
+     * @return bool
      */
     public boolean updateCoordinator( String data) {
         return updateCoordinator(this.coordinatorNameSpace, data);
