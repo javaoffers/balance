@@ -1,5 +1,6 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.core.task.BroadcastTask;
 import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
@@ -111,6 +112,14 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
         //Initiate final consistency checks
         doWork();
+    }
+
+    /**
+     * WORK TASK
+     * @param balanceTask bt
+     */
+    public void work(BalanceTask balanceTask){
+        workExecutor.submit(balanceTask);
     }
 
     private void doWork() {
