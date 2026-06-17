@@ -1,0 +1,59 @@
+package com.javaoffers.balance.core.task;
+
+import com.javaoffers.balance.core.AbstractBalanceServer;
+import com.javaoffers.balance.core.BalanceServerConfiguration;
+import com.javaoffers.balance.core.BroadcastInfo;
+import com.javaoffers.balance.core.ParticipantMetaInfo;
+import com.javaoffers.balance.core.utils.GsonUtils;
+import com.javaoffers.balance.spi.Command;
+import com.javaoffers.balance.spi.role.Participant;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * desc.
+ *
+ * @author cao ming jie create by 2026/6/16
+ */
+public class AckParticipantTask extends BalanceTask{
+
+    private static final Logger log = LoggerFactory.getLogger(AckParticipantTask.class);
+    private BroadcastInfo broadcastInfo;
+
+
+    public AckParticipantTask(AbstractBalanceServer balanceServer, BroadcastInfo broadcastInfo) {
+        super(balanceServer);
+        this.broadcastInfo = broadcastInfo;
+    }
+
+    @Override
+    public void run() {
+        AbstractBalanceServer balanceServer = this.getBalanceServer();
+
+        //update seq
+        if(!balanceServer.casBroadcastSeq(broadcastInfo.getSeq())){
+            //if low seq. dont need to work job
+            ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
+            participantMetaInfo.setCommand(Command.LOW_SEQ);
+            balanceServer.updateParticipant(participantMetaInfo.toString());
+            return;
+        }
+        //process command
+        BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
+        Participant participant = configuration.getParticipant();
+        Command command = this.broadcastInfo.getCommand();
+        switch (command){
+            case PENDING:
+            case RUNNING:
+                Command accept = participant.accept(this.broadcastInfo);
+                ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
+                participantMetaInfo.setCommand(accept);
+                balanceServer.updateParticipant(participantMetaInfo.toString());
+                break;
+            default:
+                log.info("ignore command : {}", GsonUtils.gson.toJson(this.broadcastInfo));
+        }
+
+
+    }
+}

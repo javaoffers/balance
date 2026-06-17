@@ -16,7 +16,7 @@ public class BroadcastTask extends BalanceTask {
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
             BalanceServerConfiguration serverConfiguration = balanceServer.getBalanceServerConfiguration();
-            Coordinator<String> coordinator = serverConfiguration.getCoordinator();
+            Coordinator  coordinator = serverConfiguration.getCoordinator();
             coordinator.sharding();
             coordinator.broadcast();
         }catch (BroadcastException e) {

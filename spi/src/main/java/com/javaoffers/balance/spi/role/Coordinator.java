@@ -10,7 +10,7 @@ import com.javaoffers.balance.spi.exception.BroadcastException;
  * Use two-stage advertising. Ensure the consistency of sharding of the cluster
  *
  */
-public interface Coordinator<T> {
+public interface Coordinator {
 
     /**
      * Sharding.
@@ -21,11 +21,6 @@ public interface Coordinator<T> {
      * Broadcasting.
      */
     void broadcast() throws BroadcastException;
-
-    /**
-     * get data.
-     */
-    T getData();
 
     /**
      *获取参与者id.

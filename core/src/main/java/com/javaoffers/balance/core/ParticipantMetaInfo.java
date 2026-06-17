@@ -1,6 +1,7 @@
 package com.javaoffers.balance.core;
 
 import com.javaoffers.balance.core.utils.GsonUtils;
+import com.javaoffers.balance.spi.Command;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,6 +29,11 @@ public class ParticipantMetaInfo {
      * value: participantID.
      */
     private Map<Integer, String> partitionsDesignation = new HashMap<>();
+
+    /**
+     * indicates the state of participate .
+     */
+    private Command command = Command.NODE;
 
     public String getHost() {
         return host;
@@ -64,5 +70,9 @@ public class ParticipantMetaInfo {
 
     public void setParticipantId(String participantId) {
         this.participantId = participantId;
+    }
+
+    public void setCommand(Command command) {
+        this.command = command;
     }
 }

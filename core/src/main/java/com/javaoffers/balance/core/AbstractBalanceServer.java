@@ -59,6 +59,12 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     private String participantNameSpace;
 
     /**
+     *  participantId
+     *  /balance-server/balanceId-xx/coordinator/participantId
+     */
+    private String participantId;
+
+    /**
      * CoordinatorNameSpace.
      * /balance-server/balanceId-xx/participants.
      * Only true coordinators can use it.
@@ -140,12 +146,12 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
             return;
         }
 
-        String participantId = this.participantNameSpace+"/"+this.balanceServerConfiguration.getParticipantId();
-        ParticipantMetaInfo participantMetaInfo = new ParticipantMetaInfo();
-        participantMetaInfo.setHost(NetUtils.getIp());
+        this.participantId = this.participantNameSpace+"/"+this.balanceServerConfiguration.getParticipantId();
+        this.participantMetaInfo = new ParticipantMetaInfo();
+        this.participantMetaInfo.setHost(NetUtils.getIp());
 
         //create Participant
-        createParticipant(participantId, participantMetaInfo.toString());
+        createParticipant(this.participantId, participantMetaInfo.toString());
 
         //listen Coordinator
         listenerCoordinator(this.balanceServerConfiguration.getCoordinatorListener());
@@ -236,6 +242,28 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      */
     public boolean updateCoordinator( String data) {
         return updateCoordinator(this.coordinatorNameSpace, data);
+    }
+
+    /**
+     * cas update seq
+     * @param newSeq
+     */
+    public boolean casBroadcastSeq(long newSeq){
+        boolean success = false;
+        long oldSeq = this.seq.get();
+        if(newSeq > oldSeq){
+            success = this.seq.compareAndSet(oldSeq, newSeq);
+        }
+        return success;
+    }
+
+    /**
+     * updateParticipant
+     * @param data data
+     * @return
+     */
+    public boolean updateParticipant(String data){
+        return updateParticipant(this.participantId, data);
     }
 
     public BalanceServerConfiguration getBalanceServerConfiguration() {

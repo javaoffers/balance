@@ -45,6 +45,14 @@ public interface BalanceServer<T> {
     boolean createParticipant(String participantId, T data);
 
     /**
+     * update participant data
+     * @param participantId participantId
+     * @param data data
+     * @return bool
+     */
+    boolean updateParticipant(String participantId, T data);
+
+    /**
      * read Participant meta info. Every reading is the latest data.
      * @return
      */

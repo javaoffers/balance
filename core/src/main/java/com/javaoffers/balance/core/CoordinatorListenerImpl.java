@@ -1,5 +1,6 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.task.AckParticipantTask;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.listener.CoordinatorListener;
@@ -22,12 +23,10 @@ public class CoordinatorListenerImpl implements CoordinatorListener<BroadcastInf
     public void update(BroadcastInfo broadcastInfo, BalanceServer<?> balanceServer) {
         int broadcastSeq = broadcastInfo.getSeq();
         AbstractBalanceServer bs = (AbstractBalanceServer) balanceServer;
+        BalanceServerConfiguration configuration = bs.getBalanceServerConfiguration();
         AtomicLong nowSeq = bs.getSeq();
-        if(nowSeq.get() > broadcastSeq){
-            //Effective broadcasting
-            Command command = broadcastInfo.getCommand();
-            bs.work();
-        }
+        //Effective broadcasting
+        bs.work(new AckParticipantTask(bs, broadcastInfo));
     }
 
     @Override

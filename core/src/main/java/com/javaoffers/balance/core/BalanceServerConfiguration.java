@@ -42,19 +42,19 @@ public class BalanceServerConfiguration {
     /**
      * coordinator.
      */
-    private Coordinator<String> coordinator;
+    private Coordinator coordinator;
 
     /**
      * participant
      */
-    private Participant<String> participant;
+    private Participant participant;
 
     //BalanceServerConfiguration
     public BalanceServerConfiguration(String balanceId, String balanceName,
                                       String coordinatorId, String participantId,
                                       CoordinatorListener<CoordinatorMetaInfo> coordinatorListener,
                                       ParticipantListener<ParticipantMetaInfo> participantListener,
-                                      Coordinator<String> coordinator, Participant<String> participant) {
+                                      Coordinator coordinator, Participant participant) {
         this.balanceId = balanceId;
         this.balanceName = balanceName;
         this.coordinatorId = coordinatorId;
@@ -89,11 +89,11 @@ public class BalanceServerConfiguration {
         return participantListener;
     }
 
-    public Coordinator<String> getCoordinator() {
+    public Coordinator getCoordinator() {
         return coordinator;
     }
 
-    public Participant<String> getParticipant() {
+    public Participant getParticipant() {
         return participant;
     }
 }

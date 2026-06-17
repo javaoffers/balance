@@ -3,7 +3,8 @@ package com.javaoffers.balance.spi;
 import com.javaoffers.balance.spi.role.Role;
 
 /**
- * Broadcast commands
+ * Broadcast commands.
+ * It also indicates the current state of the participants
  */
 public enum Command {
     /**
