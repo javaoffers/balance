@@ -25,11 +25,6 @@ public class BalanceCoordinator implements Coordinator {
     }
 
     @Override
-    public Object getData() {
-        return null;
-    }
-
-    @Override
     public String getCoordinatorId() {
         return "";
     }

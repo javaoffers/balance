@@ -36,15 +36,22 @@ public class CoordinatorMetaInfo {
     private AtomicLong broadcastSeq = new AtomicLong(0);
 
     /**
-     * participantIds
+     * participantIds.
+     * value The current status of the participants is recorded.
+     * This state can be used to determine whether an ACK response is being made to the broadcast
      */
-    private Set<String> participantIds = new HashSet<>();
+    private Map<String, Command> onlineParticipantIds = new HashMap<>();
 
     /**
      * key: partitionID.
      * value: participantID.
      */
-    private Map<Integer, String> partitionsDesignation = new HashMap<>();
+    private Map<Integer, String> lastPartitionsDesignation = new HashMap<>();
+
+    /**
+     * command of last broadcast.
+     */
+    private Command lastBroadcastCommand ;
 
 
     @Override
@@ -68,19 +75,35 @@ public class CoordinatorMetaInfo {
         this.coordinatorId = coordinatorId;
     }
 
-    public Map<Integer, String> getPartitionsDesignation() {
-        return partitionsDesignation;
-    }
-
     public AtomicLong getBroadcastSeq() {
         return broadcastSeq;
     }
 
-    public Set<String> getParticipantIds(){
-        return participantIds;
+    public void setBroadcastSeq(AtomicLong broadcastSeq) {
+        this.broadcastSeq = broadcastSeq;
     }
 
-    public void setParticipantIds(Set<String> participantIds) {
-        this.participantIds = participantIds;
+    public Map<Integer, String> getLastPartitionsDesignation() {
+        return lastPartitionsDesignation;
+    }
+
+    public void setLastPartitionsDesignation(Map<Integer, String> lastPartitionsDesignation) {
+        this.lastPartitionsDesignation = lastPartitionsDesignation;
+    }
+
+    public Command getLastBroadcastCommand() {
+        return lastBroadcastCommand;
+    }
+
+    public void setLastBroadcastCommand(Command lastBroadcastCommand) {
+        this.lastBroadcastCommand = lastBroadcastCommand;
+    }
+
+    public Map<String, Command> getOnlineParticipantIds() {
+        return onlineParticipantIds;
+    }
+
+    public void setOnlineParticipantIds(Map<String, Command> onlineParticipantIds) {
+        this.onlineParticipantIds = onlineParticipantIds;
     }
 }

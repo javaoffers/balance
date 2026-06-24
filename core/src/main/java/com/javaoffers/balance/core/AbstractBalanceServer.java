@@ -14,6 +14,8 @@ import com.javaoffers.balance.spi.role.Role;
 import java.io.File;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -77,7 +79,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * Any processing is executed by workExecutor. Include listener processing.
      * so No concurrency issues will occur for this balance server.
      */
-    private ExecutorService workExecutor = Executors.newFixedThreadPool(1);
+    private ScheduledExecutorService workExecutor = Executors.newScheduledThreadPool(1);
 
     /**
      * coordinatorMetaInfo. Only if the current role is COORDINATOR will have this data
@@ -126,6 +128,15 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      */
     public void work(BalanceTask balanceTask){
         workExecutor.submit(balanceTask);
+    }
+
+    /**
+     * WORK TASK.
+     * @param balanceTask bt
+     * @param waitSecond ws.
+     */
+    public void work(BalanceTask balanceTask, int waitSecond){
+        workExecutor.schedule(balanceTask, waitSecond, TimeUnit.SECONDS);
     }
 
     private void doWork() {

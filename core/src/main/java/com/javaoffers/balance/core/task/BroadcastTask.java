@@ -19,6 +19,8 @@ public class BroadcastTask extends BalanceTask {
             Coordinator  coordinator = serverConfiguration.getCoordinator();
             coordinator.sharding();
             coordinator.broadcast();
+            balanceServer.work(new TimeOutBroadcastCheckTask(balanceServer),
+                    TimeOutBroadcastCheckTask.WAITE_SECOND_30);
         }catch (BroadcastException e) {
            e.printStackTrace();
            balanceServer.start();
