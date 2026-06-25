@@ -1,5 +1,6 @@
 package com.javaoffers.balance.spi.role;
 
+import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.exception.BroadcastException;
 
 /**
@@ -10,25 +11,16 @@ import com.javaoffers.balance.spi.exception.BroadcastException;
  * Use two-stage advertising. Ensure the consistency of sharding of the cluster
  *
  */
-public interface Coordinator {
+public interface Coordinator<S extends BalanceServer<?>> {
 
     /**
      * Sharding.
      */
-    void sharding();
+     void sharding(S balanceServer);
 
     /**
      * Broadcasting.
      */
-    void broadcast() throws BroadcastException;
+    void broadcast(S balanceServer) throws BroadcastException;
 
-    /**
-     *获取参与者id.
-     */
-    String getCoordinatorId();
-
-    /**
-     * balanceId.
-     */
-    String getBalanceId();
 }

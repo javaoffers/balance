@@ -5,6 +5,7 @@ import com.javaoffers.balance.core.CoordinatorMetaInfo;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.role.Role;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,7 +37,7 @@ public class TimeOutBroadcastCheckTask extends BalanceTask{
         Command lastBroadcastCommand = coordinatorMetaInfo.getLastBroadcastCommand();
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
-        List<String> partitionsIdList = lastPartitionsDesignation.values().stream().collect(Collectors.toList());
+        List<String> partitionsIdList = new ArrayList<>(lastPartitionsDesignation.values());
         for(String pId : partitionsIdList){
             Command command = onlineParticipantIds.get(pId);
             if(command != lastBroadcastCommand){
