@@ -6,6 +6,6 @@ import com.javaoffers.balance.spi.role.Participant;
  * Participants are monitored.
  * Used to perceive participants' states
  */
-public interface ParticipantListener<T> extends Listener<Participant<T>>{
+public interface ParticipantListener<T> extends Listener<T>{
 
 }

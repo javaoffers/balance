@@ -1,5 +1,6 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Broadcast;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.partition.Partition;
@@ -26,16 +27,16 @@ public class BroadcastInfo implements Broadcast<Map<String,List<Integer>>>{
     /**
      * The serial number of this broadcast
      */
-    private int seq;
+    private long seq;
 
-    public BroadcastInfo(Map<String, List<Integer>> broadcastPartitions, Command command, int seq) {
+    public BroadcastInfo(Map<String, List<Integer>> broadcastPartitions, Command command, long seq) {
         this.broadcastPartitions = broadcastPartitions;
         this.command = command;
         this.seq = seq;
     }
 
     @Override
-    public int getSeq() {
+    public long getSeq() {
         return this.seq;
     }
 
@@ -51,5 +52,10 @@ public class BroadcastInfo implements Broadcast<Map<String,List<Integer>>>{
     @Override
     public Map<String,List<Integer>> getData() {
         return this.broadcastPartitions;
+    }
+
+    @Override
+    public String toString() {
+        return GsonUtils.gson.toJson(this);
     }
 }

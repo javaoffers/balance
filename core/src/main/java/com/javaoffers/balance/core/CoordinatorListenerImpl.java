@@ -2,26 +2,24 @@ package com.javaoffers.balance.core;
 
 import com.javaoffers.balance.core.task.AckParticipantTask;
 import com.javaoffers.balance.spi.BalanceServer;
-import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.listener.CoordinatorListener;
-import com.javaoffers.balance.spi.role.Coordinator;
 
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * create by cmj
+ * CoordinatorListener for participant.
  */
 public class CoordinatorListenerImpl implements CoordinatorListener<BroadcastInfo> {
 
     @Override
     public void create(BroadcastInfo broadcastInfo, BalanceServer<?> balanceServer) {
         //ignore
-
     }
 
     @Override
     public void update(BroadcastInfo broadcastInfo, BalanceServer<?> balanceServer) {
-        int broadcastSeq = broadcastInfo.getSeq();
+        long broadcastSeq = broadcastInfo.getSeq();
         AbstractBalanceServer bs = (AbstractBalanceServer) balanceServer;
         BalanceServerConfiguration configuration = bs.getBalanceServerConfiguration();
         AtomicLong nowSeq = bs.getSeq();

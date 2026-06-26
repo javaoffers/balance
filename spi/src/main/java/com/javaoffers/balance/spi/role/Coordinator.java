@@ -14,13 +14,18 @@ import com.javaoffers.balance.spi.exception.BroadcastException;
 public interface Coordinator<S extends BalanceServer<?>> {
 
     /**
-     * Sharding.
+     * stop participant.
      */
-     void sharding(S balanceServer);
+    void pendingBroadcast(S balanceServer) throws BroadcastException;
 
     /**
-     * Broadcasting.
+     * Sharding.
      */
-    void broadcast(S balanceServer) throws BroadcastException;
+     void shardingBroadcast(S balanceServer) throws BroadcastException;
+
+    /**
+     * Inform participants that they can start running
+     */
+     void runningBroadcast(S balanceServer) throws BroadcastException;
 
 }

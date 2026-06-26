@@ -33,25 +33,25 @@ public class CoordinatorMetaInfo {
      * Advertisement serial number.
      * If the current role is COORDINATOR. This data is effective
      */
-    private AtomicLong broadcastSeq = new AtomicLong(0);
+    private volatile long lastBroadcastSeq;
 
     /**
      * participantIds.
      * value The current status of the participants is recorded.
      * This state can be used to determine whether an ACK response is being made to the broadcast
      */
-    private Map<String, Command> onlineParticipantIds = new HashMap<>();
+    private volatile Map<String, Command> onlineParticipantIds = new HashMap<>();
 
     /**
      * key: partitionID.
      * value: participantID.
      */
-    private Map<Integer, String> lastPartitionsDesignation = new HashMap<>();
+    private volatile Map<Integer, String> lastPartitionsDesignation = new HashMap<>();
 
     /**
      * command of last broadcast.
      */
-    private Command lastBroadcastCommand ;
+    private volatile Command lastBroadcastCommand ;
 
 
     @Override
@@ -73,14 +73,6 @@ public class CoordinatorMetaInfo {
 
     public void setCoordinatorId(String coordinatorId) {
         this.coordinatorId = coordinatorId;
-    }
-
-    public AtomicLong getBroadcastSeq() {
-        return broadcastSeq;
-    }
-
-    public void setBroadcastSeq(AtomicLong broadcastSeq) {
-        this.broadcastSeq = broadcastSeq;
     }
 
     public Map<Integer, String> getLastPartitionsDesignation() {
@@ -105,5 +97,18 @@ public class CoordinatorMetaInfo {
 
     public void setOnlineParticipantIds(Map<String, Command> onlineParticipantIds) {
         this.onlineParticipantIds = onlineParticipantIds;
+    }
+
+    public void synLastBroadcastMetaInfo(BroadcastInfo broadcastInfo){
+        this.lastBroadcastCommand = broadcastInfo.getCommand();
+        this.lastBroadcastSeq = broadcastInfo.getSeq();
+        Map<String, List<Integer>> data = broadcastInfo.getData();
+        HashMap<Integer, String> newDe = new HashMap<>();
+        data.forEach((key,list)->{
+            for(Integer parId:list){
+                newDe.put(parId, key);
+            }
+        });
+        this.lastPartitionsDesignation = newDe;
     }
 }

@@ -4,9 +4,12 @@ import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
 import com.javaoffers.balance.core.CoordinatorMetaInfo;
 import com.javaoffers.balance.core.utils.GsonUtils;
+import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.role.Coordinator;
 import com.javaoffers.balance.spi.role.Role;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 public class ConsistencyCheckTask extends BalanceTask {
@@ -29,14 +32,23 @@ public class ConsistencyCheckTask extends BalanceTask {
                     if(!synCm.getCoordinatorId().equals(cm.getCoordinatorId())) {
                         //reset server.
                         balanceServer.start();
-                    }else{
-                        Set<String> pids = cm.getParticipantIds();
-                        if(pids.isEmpty()){
+                    }else {
+                        Set<String> pids = cm.getOnlineParticipantIds().keySet();
+                        // Only when the first competition succeeds,
+                        // or when the participant transitions from participant to coordinator,
+                        // does it become empty
+                        if(pids.isEmpty()) {
                             //Synchronize the participants
                             Set<String> participantIds = balanceServer.syncParticipantIds();
-                            cm.setParticipantIds(participantIds);
+                            Map<String, Command> onlineParticipantIds = new HashMap<>();
+                            for(String parId: participantIds) {
+                                onlineParticipantIds.put(parId, Command.NODE);
+                            }
+                            cm.setOnlineParticipantIds(onlineParticipantIds);
                             //update coordinator meta info
                             balanceServer.updateCoordinator(cm.toString());
+                            //start pending. when init participant do this
+                            balanceServer.work(new PendingBroadcastTask(balanceServer));
                         }
                     }
                     return;

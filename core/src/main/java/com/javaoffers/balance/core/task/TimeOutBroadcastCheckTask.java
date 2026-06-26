@@ -8,8 +8,6 @@ import com.javaoffers.balance.spi.role.Role;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * desc.
@@ -20,28 +18,37 @@ import java.util.stream.Collectors;
 public class TimeOutBroadcastCheckTask extends BalanceTask{
 
     public static final int WAITE_SECOND_30 = 30;
-
-    public TimeOutBroadcastCheckTask(AbstractBalanceServer balanceServer) {
+    private Command command;
+    private long seq;
+    public TimeOutBroadcastCheckTask(AbstractBalanceServer balanceServer, Command command, long seq) {
         super(balanceServer);
+        this.command = command;
+        this.seq = seq;
     }
 
     @Override
     public void run() {
         AbstractBalanceServer balanceServer = getBalanceServer();
         Role role = balanceServer.getRole();
-        if(role != Role.COORDINATOR){
+        //It's outdated
+        if(role != Role.COORDINATOR || this.seq != balanceServer.getSeq().get()){
             return;
         }
 
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Command lastBroadcastCommand = coordinatorMetaInfo.getLastBroadcastCommand();
+        //It's outdated
+        if(this.command != lastBroadcastCommand){
+            return;
+        }
+
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
         List<String> partitionsIdList = new ArrayList<>(lastPartitionsDesignation.values());
         for(String pId : partitionsIdList){
             Command command = onlineParticipantIds.get(pId);
             if(command != lastBroadcastCommand){
-                balanceServer.work(new BroadcastTask(balanceServer));
+                balanceServer.work(new PendingBroadcastTask(balanceServer));
                 break;
             }
         }

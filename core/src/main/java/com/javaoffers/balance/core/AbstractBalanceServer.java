@@ -1,22 +1,16 @@
 package com.javaoffers.balance.core;
 
 import com.javaoffers.balance.core.task.BalanceTask;
-import com.javaoffers.balance.core.task.BroadcastTask;
+import com.javaoffers.balance.core.task.PendingBroadcastTask;
 import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.core.utils.NetUtils;
 import com.javaoffers.balance.spi.BalanceServer;
-import com.javaoffers.balance.spi.listener.ParticipantListener;
-import com.javaoffers.balance.spi.role.Coordinator;
-import com.javaoffers.balance.spi.role.Participant;
 import com.javaoffers.balance.spi.role.Role;
 
-import java.io.File;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -46,7 +40,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     /**
      * broadcast seq . Atomic increase.
      */
-    private AtomicLong seq = new AtomicLong(0);
+    private final AtomicLong seq = new AtomicLong(0);
 
     /**
      * BalanceNameSpace
@@ -141,9 +135,6 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
     private void doWork() {
         workExecutor.submit(new ConsistencyCheckTask(this));
-        if(role == Role.COORDINATOR){
-            workExecutor.submit(new BroadcastTask(this));
-        }
     }
 
     /**
@@ -287,6 +278,10 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
     public AtomicLong getSeq() {
         return seq;
+    }
+
+    public long getNextSeq() {
+        return seq.incrementAndGet();
     }
 
     public String getBalanceNameSpace() {

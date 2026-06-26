@@ -2,12 +2,13 @@ package com.javaoffers.balance.core.task;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
+import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
 import com.javaoffers.balance.spi.role.Coordinator;
 
-public class BroadcastTask extends BalanceTask {
+public class PendingBroadcastTask extends BalanceTask {
 
-    public BroadcastTask(AbstractBalanceServer balanceServer) {
+    public PendingBroadcastTask(AbstractBalanceServer balanceServer) {
         super(balanceServer);
     }
 
@@ -17,13 +18,14 @@ public class BroadcastTask extends BalanceTask {
         try {
             BalanceServerConfiguration serverConfiguration = balanceServer.getBalanceServerConfiguration();
             Coordinator  coordinator = serverConfiguration.getCoordinator();
-            coordinator.sharding(balanceServer);
-            coordinator.broadcast(balanceServer);
-            balanceServer.work(new TimeOutBroadcastCheckTask(balanceServer),
+            coordinator.pendingBroadcast(balanceServer);
+            balanceServer.work(new TimeOutBroadcastCheckTask(balanceServer,
+                            Command.PENDING,
+                            balanceServer.getSeq().get()),
                     TimeOutBroadcastCheckTask.WAITE_SECOND_30);
         }catch (BroadcastException e) {
            e.printStackTrace();
-           balanceServer.start();
+            balanceServer.work(new ConsistencyCheckTask(balanceServer));
         } catch (Exception e) {
             e.printStackTrace();
         }

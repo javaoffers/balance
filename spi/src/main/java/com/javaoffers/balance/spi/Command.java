@@ -15,10 +15,17 @@ public enum Command {
      * Stop the participants from doing the work.
      */
     PENDING(Role.COORDINATOR),
+
+    /**
+     * sharding strategy.
+     */
+    SHARDING(Role.COORDINATOR),
+
     /**
      * Let participants start their assignments
      */
     RUNNING(Role.COORDINATOR),
+
     /**
      * Participants provide feedback to the coordinator. This indicates the command has been completed
      */
@@ -30,6 +37,7 @@ public enum Command {
      * Ultimately, the coordinator will be the largest in the entire cluster。
      */
     LOW_SEQ(Role.PARTICIPANT),
+
     ;
     /**
      * who send the common.
