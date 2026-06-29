@@ -1,9 +1,10 @@
-package com.javaoffers.balance.core.task;
+package com.javaoffers.balance.core.task.pariticipant;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
 import com.javaoffers.balance.core.BroadcastInfo;
 import com.javaoffers.balance.core.ParticipantMetaInfo;
+import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.role.Participant;
@@ -12,16 +13,16 @@ import org.slf4j.LoggerFactory;
 
 /**
  * desc.
- *
+ * for role of participant
  * @author cao ming jie create by 2026/6/16
  */
-public class AckParticipantTask extends BalanceTask{
+public class ParticipantAckTask extends BalanceTask {
 
-    private static final Logger log = LoggerFactory.getLogger(AckParticipantTask.class);
+    private static final Logger log = LoggerFactory.getLogger(ParticipantAckTask.class);
     private BroadcastInfo broadcastInfo;
 
 
-    public AckParticipantTask(AbstractBalanceServer balanceServer, BroadcastInfo broadcastInfo) {
+    public ParticipantAckTask(AbstractBalanceServer balanceServer, BroadcastInfo broadcastInfo) {
         super(balanceServer);
         this.broadcastInfo = broadcastInfo;
     }

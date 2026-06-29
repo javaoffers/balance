@@ -1,7 +1,8 @@
-package com.javaoffers.balance.core.task;
+package com.javaoffers.balance.core.task.coordinator;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.CoordinatorMetaInfo;
+import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.role.Role;
 
@@ -15,7 +16,7 @@ import java.util.Map;
  * You need to wait for all participants to respond successfully. Otherwise, it will be rebroadcast.
  * @author cao ming jie create by 2026/6/23
  */
-public class TimeOutBroadcastCheckTask extends BalanceTask{
+public class TimeOutBroadcastCheckTask extends BalanceTask {
 
     public static final int WAITE_SECOND_30 = 30;
     private Command command;
@@ -30,8 +31,9 @@ public class TimeOutBroadcastCheckTask extends BalanceTask{
     public void run() {
         AbstractBalanceServer balanceServer = getBalanceServer();
         Role role = balanceServer.getRole();
-        //It's outdated
-        if(role != Role.COORDINATOR || this.seq != balanceServer.getSeq().get()){
+        //I t's outdated. it mean timeout task is expire time.
+        // because there is new pending task or sharding had broadcasted
+        if(role != Role.COORDINATOR || this.seq != balanceServer.getSeq()){
             return;
         }
 

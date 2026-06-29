@@ -1,8 +1,7 @@
 package com.javaoffers.balance.core;
 
 import com.javaoffers.balance.core.task.BalanceTask;
-import com.javaoffers.balance.core.task.PendingBroadcastTask;
-import com.javaoffers.balance.core.task.ConsistencyCheckTask;
+import com.javaoffers.balance.core.task.coordinator.ConsistencyCheckTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.core.utils.NetUtils;
 import com.javaoffers.balance.spi.BalanceServer;
@@ -276,8 +275,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         return role;
     }
 
-    public AtomicLong getSeq() {
-        return seq;
+    public long getSeq() {
+        return seq.get();
     }
 
     public long getNextSeq() {

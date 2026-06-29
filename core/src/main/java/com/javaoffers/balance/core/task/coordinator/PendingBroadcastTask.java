@@ -1,7 +1,8 @@
-package com.javaoffers.balance.core.task;
+package com.javaoffers.balance.core.task.coordinator;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
+import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
 import com.javaoffers.balance.spi.role.Coordinator;
@@ -21,7 +22,7 @@ public class PendingBroadcastTask extends BalanceTask {
             coordinator.pendingBroadcast(balanceServer);
             balanceServer.work(new TimeOutBroadcastCheckTask(balanceServer,
                             Command.PENDING,
-                            balanceServer.getSeq().get()),
+                            balanceServer.getSeq()),
                     TimeOutBroadcastCheckTask.WAITE_SECOND_30);
         }catch (BroadcastException e) {
            e.printStackTrace();

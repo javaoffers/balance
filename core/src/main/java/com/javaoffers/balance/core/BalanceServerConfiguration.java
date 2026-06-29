@@ -49,12 +49,19 @@ public class BalanceServerConfiguration {
      */
     private Participant participant;
 
+    /**
+     * shardingNum.
+     * if sharding num is -1. it means auto sharding num . eq participant nums
+     */
+    private int shardingNum;
+
     //BalanceServerConfiguration
-    public BalanceServerConfiguration(String balanceId, String balanceName,
+    public BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,
                                       String coordinatorId, String participantId,
                                       CoordinatorListener<CoordinatorMetaInfo> coordinatorListener,
                                       ParticipantListener<ParticipantMetaInfo> participantListener,
                                       Coordinator coordinator, Participant participant) {
+        this.shardingNum = shardingNum;
         this.balanceId = balanceId;
         this.balanceName = balanceName;
         this.coordinatorId = coordinatorId;
@@ -95,5 +102,9 @@ public class BalanceServerConfiguration {
 
     public Participant getParticipant() {
         return participant;
+    }
+
+    public int getShardingNum() {
+        return shardingNum;
     }
 }

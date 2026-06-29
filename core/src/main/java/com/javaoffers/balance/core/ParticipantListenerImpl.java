@@ -1,5 +1,7 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.task.coordinator.AccessParticipantAckTask;
+import com.javaoffers.balance.core.task.coordinator.NewAddParticipantTask;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.listener.ParticipantListener;
 
@@ -12,12 +14,14 @@ public class ParticipantListenerImpl implements ParticipantListener<ParticipantA
 
     @Override
     public void create(ParticipantAckInfo participantAckInfo, BalanceServer<?> balanceServer) {
-        
+        AbstractBalanceServer abstractBalanceServer = (AbstractBalanceServer) balanceServer;
+        abstractBalanceServer.work(new NewAddParticipantTask(abstractBalanceServer, participantAckInfo.getParticipantId()));
     }
 
     @Override
     public void update(ParticipantAckInfo participantAckInfo, BalanceServer<?> balanceServer) {
-
+        AbstractBalanceServer abstractBalanceServer = (AbstractBalanceServer) balanceServer;
+        abstractBalanceServer.work(new AccessParticipantAckTask(abstractBalanceServer, participantAckInfo));
     }
 
     @Override

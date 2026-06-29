@@ -75,4 +75,8 @@ public class ParticipantMetaInfo {
     public void setCommand(Command command) {
         this.command = command;
     }
+
+    public Command getCommand() {
+        return command;
+    }
 }

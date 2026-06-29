@@ -54,9 +54,17 @@ public interface BalanceServer<T> {
 
     /**
      * read Participant meta info. Every reading is the latest data.
+     * for participant of Role
      * @return
      */
     T syncParticipantMetaInfo();
+
+    /**
+     * syncParticipantMetaInfoById for coordinator of Role
+     * @param participantId
+     * @return
+     */
+    T syncParticipantMetaInfoById(String participantId);
 
     /**
      * Read all the ids of the participants.
