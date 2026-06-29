@@ -7,14 +7,18 @@ import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
 import com.javaoffers.balance.spi.role.Coordinator;
 
-public class PendingBroadcastTask extends BalanceTask {
+/**
+ * DecideTask -> PendingBroadcastTask
+ * TimeOutBroadcastTask -> PendingBroadcastTask
+ */
+public class PendingBroadcastTask extends CoordinatorTask {
 
     public PendingBroadcastTask(AbstractBalanceServer balanceServer) {
         super(balanceServer);
     }
 
     @Override
-    public void run() {
+    public void work() {
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
             BalanceServerConfiguration serverConfiguration = balanceServer.getBalanceServerConfiguration();

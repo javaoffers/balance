@@ -15,14 +15,14 @@ import java.util.Set;
 /**
  * Consistency check is only triggered when the service starts or broadcast fails.
  */
-public class ConsistencyCheckTask extends BalanceTask {
+public class ConsistencyCheckTask extends CoordinatorTask {
 
     public ConsistencyCheckTask(AbstractBalanceServer balanceServer) {
         super(balanceServer);
     }
 
     @Override
-    public void run() {
+    public void work() {
         AbstractBalanceServer balanceServer = getBalanceServer();
         Role role = balanceServer.getRole();
         switch (role) {
@@ -52,7 +52,6 @@ public class ConsistencyCheckTask extends BalanceTask {
                         cm.setOnlineParticipantIds(onlineParticipantIds);
                         //start pending. when init participant do this
                         balanceServer.work(new DecideTask(balanceServer));
-
                     }
                     return;
                 } else {

@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
  * for role of participant
  * @author cao ming jie create by 2026/6/16
  */
-public class ParticipantAckTask extends BalanceTask {
+public class ParticipantAckTask extends ParticipantTask {
 
     private static final Logger log = LoggerFactory.getLogger(ParticipantAckTask.class);
     private BroadcastInfo broadcastInfo;
@@ -28,7 +28,7 @@ public class ParticipantAckTask extends BalanceTask {
     }
 
     @Override
-    public void run() {
+    public void work() {
         AbstractBalanceServer balanceServer = this.getBalanceServer();
 
         //update seq

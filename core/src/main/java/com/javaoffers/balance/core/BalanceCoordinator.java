@@ -3,14 +3,24 @@ package com.javaoffers.balance.core;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
 import com.javaoffers.balance.spi.role.Coordinator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+/**
+ * Implementing sharding logic for subclasses.
+ */
 public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceServer> {
 
-
+    private static final Logger log = LoggerFactory.getLogger(BalanceCoordinator.class);
 
     @Override
     public synchronized void shardingBroadcast(AbstractBalanceServer balanceServer) {
@@ -20,18 +30,39 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         Map<String, List<Integer>> sharding = sharding(lastPartitionsDesignation, onlineParticipant);
         BroadcastInfo broadcastInfo = new BroadcastInfo(sharding, Command.SHARDING, balanceServer.getNextSeq());
         coordinatorMetaInfo.synLastBroadcastMetaInfo(broadcastInfo);
-        //广播出去
+        log.info("sharding info : {}", broadcastInfo);
+        //Broadcast it out
         balanceServer.updateCoordinator(broadcastInfo.toString());
     }
 
     @Override
     public void pendingBroadcast(AbstractBalanceServer balanceServer) {
-
+        CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
+        Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
+        Collection<String> participantIds = new ArrayList<>(lastPartitionsDesignation.values());
+        HashMap<String, List<Integer>> pendingPars = new HashMap<>();
+        for(String parId : participantIds){
+            pendingPars.put(parId, Collections.EMPTY_LIST);
+        }
+        BroadcastInfo broadcastInfo = new BroadcastInfo(pendingPars, Command.PENDING, balanceServer.getNextSeq());
+        coordinatorMetaInfo.synLastBroadcastMetaInfo(broadcastInfo);
+        log.info("pending info : {}", broadcastInfo);
+        balanceServer.updateCoordinator(broadcastInfo.toString());
     }
 
     @Override
     public void runningBroadcast(AbstractBalanceServer balanceServer) {
-
+        CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
+        Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
+        Collection<String> participantIds = new ArrayList<>(lastPartitionsDesignation.values());
+        HashMap<String, List<Integer>> pendingPars = new HashMap<>();
+        for(String parId : participantIds){
+            pendingPars.put(parId, Collections.EMPTY_LIST);
+        }
+        BroadcastInfo broadcastInfo = new BroadcastInfo(pendingPars, Command.RUNNING, balanceServer.getNextSeq());
+        coordinatorMetaInfo.setLastBroadcastCommand(Command.RUNNING);
+        log.info("running info : {}", broadcastInfo);
+        balanceServer.updateCoordinator(broadcastInfo.toString());
     }
 
     /**

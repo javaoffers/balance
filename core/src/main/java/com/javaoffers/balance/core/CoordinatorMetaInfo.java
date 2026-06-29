@@ -43,7 +43,7 @@ public class CoordinatorMetaInfo {
     private volatile Map<String, Command> onlineParticipantIds = new HashMap<>();
 
     /**
-     * key: partitionID.
+     * key: shardingID.
      * value: participantID.
      */
     private volatile Map<Integer, String> lastPartitionsDesignation = new HashMap<>();

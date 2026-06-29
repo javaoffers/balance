@@ -1,5 +1,6 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.task.RestartTask;
 import com.javaoffers.balance.core.task.pariticipant.ParticipantAckTask;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.listener.CoordinatorListener;
@@ -19,10 +20,7 @@ public class CoordinatorListenerImpl implements CoordinatorListener<BroadcastInf
 
     @Override
     public void update(BroadcastInfo broadcastInfo, BalanceServer<?> balanceServer) {
-        long broadcastSeq = broadcastInfo.getSeq();
         AbstractBalanceServer bs = (AbstractBalanceServer) balanceServer;
-        BalanceServerConfiguration configuration = bs.getBalanceServerConfiguration();
-        AtomicLong nowSeq = bs.getSeq();
         //Effective broadcasting
         bs.work(new ParticipantAckTask(bs, broadcastInfo));
     }
@@ -35,6 +33,6 @@ public class CoordinatorListenerImpl implements CoordinatorListener<BroadcastInf
             e.printStackTrace();
         }
         AbstractBalanceServer bs = (AbstractBalanceServer) balanceServer;
-        bs.start();
+        bs.work(new RestartTask(bs));
     }
 }

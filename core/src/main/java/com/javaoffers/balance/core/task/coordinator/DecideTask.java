@@ -15,13 +15,14 @@ import java.util.Map;
  *
  * @author cao ming jie create by 2026/6/29
  */
-public class DecideTask extends BalanceTask {
+public class DecideTask extends CoordinatorTask {
+
     public DecideTask(AbstractBalanceServer balanceServer) {
         super(balanceServer);
     }
 
     @Override
-    public void run() {
+    public void work() {
         AbstractBalanceServer balanceServer = getBalanceServer();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();

@@ -16,7 +16,7 @@ import java.util.Map;
  * You need to wait for all participants to respond successfully. Otherwise, it will be rebroadcast.
  * @author cao ming jie create by 2026/6/23
  */
-public class TimeOutBroadcastCheckTask extends BalanceTask {
+public class TimeOutBroadcastCheckTask extends CoordinatorTask {
 
     public static final int WAITE_SECOND_30 = 30;
     private Command command;
@@ -28,12 +28,11 @@ public class TimeOutBroadcastCheckTask extends BalanceTask {
     }
 
     @Override
-    public void run() {
+    public void work() {
         AbstractBalanceServer balanceServer = getBalanceServer();
-        Role role = balanceServer.getRole();
         //I t's outdated. it mean timeout task is expire time.
         // because there is new pending task or sharding had broadcasted
-        if(role != Role.COORDINATOR || this.seq != balanceServer.getSeq()){
+        if(this.seq != balanceServer.getSeq()){
             return;
         }
 

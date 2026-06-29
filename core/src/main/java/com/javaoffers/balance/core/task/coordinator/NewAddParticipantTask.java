@@ -10,7 +10,7 @@ import com.javaoffers.balance.spi.Command;
  *
  * @author cao ming jie create by 2026/6/26
  */
-public class NewAddParticipantTask extends BalanceTask {
+public class NewAddParticipantTask extends CoordinatorTask {
     private String participantId;
     public NewAddParticipantTask(AbstractBalanceServer balanceServer,String participantId) {
         super(balanceServer);
@@ -18,7 +18,7 @@ public class NewAddParticipantTask extends BalanceTask {
     }
 
     @Override
-    public void run() {
+    public void work() {
         AbstractBalanceServer balanceServer = getBalanceServer();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         coordinatorMetaInfo.getOnlineParticipantIds().put(this.participantId, Command.NODE);

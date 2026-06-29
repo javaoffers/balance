@@ -12,7 +12,7 @@ import java.util.Map;
  *
  * @author cao ming jie create by 2026/6/29
  */
-public class AccessParticipantAckTask extends BalanceTask {
+public class AccessParticipantAckTask extends CoordinatorTask {
     private ParticipantAckInfo participantAckInfo;
     public AccessParticipantAckTask(AbstractBalanceServer balanceServer, ParticipantAckInfo participantAckInfo) {
         super(balanceServer);
@@ -20,11 +20,11 @@ public class AccessParticipantAckTask extends BalanceTask {
     }
 
     @Override
-    public void run() {
+    public void work() {
         AbstractBalanceServer balanceServer = getBalanceServer();
         Map<String, Command> onlineParticipantIds = balanceServer.getCoordinatorMetaInfo().getOnlineParticipantIds();
         //expire seq ,so ignore it
-        if(this.participantAckInfo.getSeq() < balanceServer.getSeq()){
+        if(this.participantAckInfo.getSeq() != balanceServer.getSeq()){
             return;
         }
         onlineParticipantIds.put(this.participantAckInfo.getParticipantId(), this.participantAckInfo.getCommand());
