@@ -21,7 +21,7 @@ public class NewAddParticipantTask extends CoordinatorTask {
     public void work() {
         AbstractBalanceServer balanceServer = getBalanceServer();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
-        coordinatorMetaInfo.getOnlineParticipantIds().put(this.participantId, Command.NODE);
+        coordinatorMetaInfo.updateOnlineParticipantIds(this.participantId, Command.NODE);
         balanceServer.work(new DecideTask(balanceServer));
     }
 }

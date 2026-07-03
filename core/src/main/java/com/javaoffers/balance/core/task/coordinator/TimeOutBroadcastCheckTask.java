@@ -19,8 +19,17 @@ import java.util.Map;
 public class TimeOutBroadcastCheckTask extends CoordinatorTask {
 
     public static final int WAITE_SECOND_30 = 30;
+    /**
+     * Expect the commands participants will respond to.
+     * PENDING_DONE、SHARDING_DONE、RUNNING_DONE.
+     */
     private Command command;
+
+    /**
+     * coordinator broadcast seq
+     */
     private long seq;
+
     public TimeOutBroadcastCheckTask(AbstractBalanceServer balanceServer, Command command, long seq) {
         super(balanceServer);
         this.command = command;
@@ -32,14 +41,10 @@ public class TimeOutBroadcastCheckTask extends CoordinatorTask {
         AbstractBalanceServer balanceServer = getBalanceServer();
         //I t's outdated. it mean timeout task is expire time.
         // because there is new pending task or sharding had broadcasted
-        if(this.seq != balanceServer.getSeq()){
-            return;
-        }
-
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Command lastBroadcastCommand = coordinatorMetaInfo.getLastBroadcastCommand();
-        //It's outdated
-        if(this.command != lastBroadcastCommand){
+
+        if(this.seq != balanceServer.getSeq() || lastBroadcastCommand == Command.FINISH){
             return;
         }
 

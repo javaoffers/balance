@@ -8,13 +8,19 @@ import com.javaoffers.balance.spi.role.Role;
  */
 public enum Command {
     /**
-     * ignore Command.
+     * ignore Command. or mean that participant just start .
      */
     NODE(null),
     /**
      * Stop the participants from doing the work.
+     * Whether work stops depends on the specific participants who achieve it
      */
     PENDING(Role.COORDINATOR),
+
+    /**
+     * When participants receive pending, it is sent to the coordinator pending_done.
+     */
+    PENDING_DONE(Role.PARTICIPANT),
 
     /**
      * sharding strategy.
@@ -22,14 +28,25 @@ public enum Command {
     SHARDING(Role.COORDINATOR),
 
     /**
+     *  When participants receive SHARDING, it is sent to the coordinator SHARDING_DONE.
+     */
+    SHARDING_DONE(Role.PARTICIPANT),
+
+    /**
      * Let participants start their assignments
      */
     RUNNING(Role.COORDINATOR),
 
     /**
-     * Participants provide feedback to the coordinator. This indicates the command has been completed
+     * When participants receive RUNNING, it is sent to the coordinator RUNNING_DONE.
      */
-    FINISH(Role.PARTICIPANT),
+    RUNNING_DONE(Role.PARTICIPANT),
+
+    /**
+     * A round of broadcasting was completed.
+     * pending->sharding->running->finish.
+     */
+    FINISH(Role.COORDINATOR),
 
     /**
      * The coordinator's serial number is lower than the participant's。

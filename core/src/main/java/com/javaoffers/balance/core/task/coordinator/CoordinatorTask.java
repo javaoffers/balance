@@ -2,6 +2,7 @@ package com.javaoffers.balance.core.task.coordinator;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.task.BalanceTask;
+import com.javaoffers.balance.core.task.RestartTask;
 import com.javaoffers.balance.spi.role.Role;
 
 /**

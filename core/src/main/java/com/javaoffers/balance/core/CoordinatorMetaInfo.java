@@ -6,6 +6,7 @@ import com.javaoffers.balance.spi.Broadcast;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.partition.Partition;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -38,7 +39,8 @@ public class CoordinatorMetaInfo {
     /**
      * participantIds.
      * value The current status of the participants is recorded.
-     * This state can be used to determine whether an ACK response is being made to the broadcast
+     * This state can be used to determine whether an ACK response is being made to the broadcast.
+     * Command info only from participant response.
      */
     private volatile Map<String, Command> onlineParticipantIds = new HashMap<>();
 
@@ -50,6 +52,7 @@ public class CoordinatorMetaInfo {
 
     /**
      * command of last broadcast.
+     * if {@link Command#FINISH} . don't broadcast. meant that it finish.
      */
     private volatile Command lastBroadcastCommand ;
 
@@ -76,11 +79,7 @@ public class CoordinatorMetaInfo {
     }
 
     public Map<Integer, String> getLastPartitionsDesignation() {
-        return lastPartitionsDesignation;
-    }
-
-    public void setLastPartitionsDesignation(Map<Integer, String> lastPartitionsDesignation) {
-        this.lastPartitionsDesignation = lastPartitionsDesignation;
+        return Collections.unmodifiableMap(lastPartitionsDesignation);
     }
 
     public Command getLastBroadcastCommand() {
@@ -92,14 +91,22 @@ public class CoordinatorMetaInfo {
     }
 
     public Map<String, Command> getOnlineParticipantIds() {
-        return onlineParticipantIds;
+        return Collections.unmodifiableMap(onlineParticipantIds);
     }
 
     public void setOnlineParticipantIds(Map<String, Command> onlineParticipantIds) {
         this.onlineParticipantIds = onlineParticipantIds;
     }
 
-    public void synLastBroadcastMetaInfo(BroadcastInfo broadcastInfo){
+    public void updateOnlineParticipantIds(String participantId, Command command){
+        this.onlineParticipantIds.put(participantId, command);
+    }
+
+    public void removeOnlineParticipantId(String participantId){
+        this.onlineParticipantIds.remove(participantId);
+    }
+
+    public void synLastBroadcastMetaInfo(BroadcastInfo broadcastInfo) {
         this.lastBroadcastCommand = broadcastInfo.getCommand();
         this.lastBroadcastSeq = broadcastInfo.getSeq();
         Map<String, List<Integer>> data = broadcastInfo.getData();

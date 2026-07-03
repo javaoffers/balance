@@ -22,7 +22,7 @@ public class ParticipantExitTask extends CoordinatorTask {
         AbstractBalanceServer balanceServer = getBalanceServer();
         String participantId = this.participantAckInfo.getParticipantId();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
-        coordinatorMetaInfo.getOnlineParticipantIds().remove(participantId);
+        coordinatorMetaInfo.removeOnlineParticipantId(participantId);
         balanceServer.work(new DecideTask(balanceServer));
     }
 }
