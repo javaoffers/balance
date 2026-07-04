@@ -84,6 +84,10 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      */
     private ParticipantMetaInfo participantMetaInfo;
 
+    public AbstractBalanceServer(BalanceServerConfiguration balanceServerConfiguration) {
+        this.balanceServerConfiguration = balanceServerConfiguration;
+    }
+
     /**
      * start balance server
      */
@@ -201,7 +205,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         }
 
         //Competition coordinator node
-        boolean ok = createCoordinator(this.coordinatorNameSpace, coordinatorMetaInfo.toString());
+        boolean ok = createCoordinator(this.coordinatorNameSpace, "");
 
         //If the coordinator succeeds then to Listens
         if (ok) {
@@ -217,7 +221,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
             this.role = Role.COORDINATOR;
 
             //同步整个集群中最大的maxSeq + 256
-            seq.set(this.getMaxBroadcastSeq() + 256);
+            seq.set(this.synMaxBroadcastSeq() + 256);
         }
 
         return ok;
@@ -302,34 +306,43 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     public ParticipantMetaInfo getParticipantMetaInfo() {
         return participantMetaInfo;
     }
+    /**
+     *  clean Participant.
+     */
+    public void cleanParticipant() {
+        this.participantMetaInfo = null;
+        this.deleteParticipant(this.participantId);
+    }
+
+    /**
+     * clean Coordinator.
+     */
+    public void cleanCoordinator(){
+        this.coordinatorMetaInfo = null;
+    }
+
+    public String getParticipantId() {
+        return participantId;
+    }
 
     /**
      * Obtain the largest serial number from the global system.
      *
      * @return seq
      */
-    abstract int getMaxBroadcastSeq();
+    public abstract long synMaxBroadcastSeq();
 
     /**
      * create /balance-server/balanceId-xx/
      * @param balanceId balanceId-xx
      * @param data data
      */
-    abstract void createBalanceNameSpace(String balanceId, String data);
+    public abstract void createBalanceNameSpace(String balanceId, String data);
 
     /**
-     * create /balance-server/balanceId-xx/participantId-xx
+     * create /balance-server/balanceId-xx/participants
      * @param participantId participantId-xx
      */
-    abstract void createParticipantNameSpace(String participantId);
+    public abstract void createParticipantNameSpace(String participantId);
 
-    /**
-     *  clean Participant.
-     */
-    abstract void cleanParticipant() ;
-
-    /**
-     * clean Coordinator.
-     */
-    abstract void cleanCoordinator() ;
 }

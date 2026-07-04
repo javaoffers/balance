@@ -8,21 +8,12 @@ import com.javaoffers.balance.spi.Command;
  * create by cmj.
  *
  */
-public interface Participant {
+public interface Participant<T extends Broadcast> {
 
     /**
      * Receive the broadcast.
      * @return indicates state of response command.
      */
-    Command accept(Broadcast<?> broadcast);
+    Command accept(T broadcast);
 
-    /**
-     *获取参与者id.
-     */
-    String getParticipantId();
-
-    /**
-     * balanceId.
-     */
-    String getBalanceId();
 }

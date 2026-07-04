@@ -42,12 +42,12 @@ public class BalanceServerConfiguration {
     /**
      * coordinator.
      */
-    private Coordinator coordinator;
+    private BalanceCoordinator coordinator;
 
     /**
      * participant
      */
-    private Participant participant;
+    private BalanceParticipant participant;
 
     /**
      * shardingNum.
@@ -60,7 +60,7 @@ public class BalanceServerConfiguration {
                                       String coordinatorId, String participantId,
                                       CoordinatorListener<CoordinatorMetaInfo> coordinatorListener,
                                       ParticipantListener<ParticipantMetaInfo> participantListener,
-                                      Coordinator coordinator, Participant participant) {
+                                      BalanceCoordinator coordinator, BalanceParticipant participant) {
         this.shardingNum = shardingNum;
         this.balanceId = balanceId;
         this.balanceName = balanceName;

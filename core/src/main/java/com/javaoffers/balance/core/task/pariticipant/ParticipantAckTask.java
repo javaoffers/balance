@@ -19,8 +19,8 @@ import org.slf4j.LoggerFactory;
 public class ParticipantAckTask extends ParticipantTask {
 
     private static final Logger log = LoggerFactory.getLogger(ParticipantAckTask.class);
-    private BroadcastInfo broadcastInfo;
 
+    private BroadcastInfo broadcastInfo;
 
     public ParticipantAckTask(AbstractBalanceServer balanceServer, BroadcastInfo broadcastInfo) {
         super(balanceServer);
@@ -45,10 +45,12 @@ public class ParticipantAckTask extends ParticipantTask {
         Command command = this.broadcastInfo.getCommand();
         switch (command){
             case PENDING:
+            case SHARDING:
             case RUNNING:
                 Command accept = participant.accept(this.broadcastInfo);
                 ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
                 participantMetaInfo.setCommand(accept);
+                participantMetaInfo.setSeq(broadcastInfo.getSeq());
                 balanceServer.updateParticipant(participantMetaInfo.toString());
                 break;
             default:

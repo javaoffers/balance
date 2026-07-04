@@ -90,6 +90,10 @@ public class CoordinatorMetaInfo {
         this.lastBroadcastCommand = lastBroadcastCommand;
     }
 
+    public void setLastBroadcastSeq(long lastBroadcastSeq) {
+        this.lastBroadcastSeq = lastBroadcastSeq;
+    }
+
     public Map<String, Command> getOnlineParticipantIds() {
         return Collections.unmodifiableMap(onlineParticipantIds);
     }

@@ -24,10 +24,11 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
 
     @Override
     public synchronized void shardingBroadcast(AbstractBalanceServer balanceServer) {
+        int shardingNum = balanceServer.getBalanceServerConfiguration().getShardingNum();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
         Set<String> onlineParticipant = coordinatorMetaInfo.getOnlineParticipantIds().keySet();
-        Map<String, List<Integer>> sharding = sharding(lastPartitionsDesignation, onlineParticipant);
+        Map<String, List<Integer>> sharding = sharding(shardingNum, lastPartitionsDesignation, onlineParticipant);
         BroadcastInfo broadcastInfo = new BroadcastInfo(sharding, Command.SHARDING, balanceServer.getNextSeq());
         coordinatorMetaInfo.synLastBroadcastMetaInfo(broadcastInfo);
         log.info("sharding info : {}", broadcastInfo);
@@ -61,6 +62,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         }
         BroadcastInfo broadcastInfo = new BroadcastInfo(pendingPars, Command.RUNNING, balanceServer.getNextSeq());
         coordinatorMetaInfo.setLastBroadcastCommand(Command.RUNNING);
+        coordinatorMetaInfo.setLastBroadcastSeq(broadcastInfo.getSeq());
         log.info("running info : {}", broadcastInfo);
         balanceServer.updateCoordinator(broadcastInfo.toString());
     }
@@ -71,5 +73,5 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
      * @param onlineParticipant cur online participant
      * @return sharding result
      */
-    abstract Map<String, List<Integer>> sharding(Map<Integer, String> lastPartitionsDesignation, Set<String> onlineParticipant);
+    public abstract Map<String, List<Integer>> sharding(int shardingNum,Map<Integer, String> lastPartitionsDesignation, Set<String> onlineParticipant);
 }

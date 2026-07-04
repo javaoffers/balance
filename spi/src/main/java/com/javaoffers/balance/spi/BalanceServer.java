@@ -24,6 +24,13 @@ public interface BalanceServer<T> {
     boolean createCoordinator(String coordinatorId, T data);
 
     /**
+     * delete coordinatorId
+     * @param coordinatorId coordinatorId
+     * @return b
+     */
+    boolean deleteCoordinator(String coordinatorId);
+
+    /**
      *  update Coordinator
      * @param coordinatorId coordinatorId
      * @param data data
@@ -43,6 +50,13 @@ public interface BalanceServer<T> {
      * @return
      */
     boolean createParticipant(String participantId, T data);
+
+    /**
+     * deleteParticipant
+     * @param participantId
+     * @return
+     */
+    boolean deleteParticipant(String participantId);
 
     /**
      * update participant data

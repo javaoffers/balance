@@ -20,6 +20,7 @@
         <module>spi</module>
         <module>core</module>
         <module>support</module>
+        <module>sample</module>
     </modules>
     <dependencies>
 
