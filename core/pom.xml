@@ -11,7 +11,7 @@
 
     <artifactId>balance-core</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <packaging>pom</packaging>
+    <packaging>jar</packaging>
     <name>balance-core</name>
 
     <properties>

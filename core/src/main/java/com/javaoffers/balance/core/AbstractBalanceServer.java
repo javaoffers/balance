@@ -49,19 +49,19 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
     /**
      * ParticipantNameSpace
-     * /balance-server/balanceId-xx/coordinator
+     * /balance-server/balanceId-xx/participants
      */
     private String participantNameSpace;
 
     /**
      *  participantId
-     *  /balance-server/balanceId-xx/coordinator/participantId
+     *  /balance-server/balanceId-xx/participants/participantId
      */
     private String participantId;
 
     /**
      * CoordinatorNameSpace.
-     * /balance-server/balanceId-xx/participants.
+     * /balance-server/balanceId-xx/coordinator.
      * Only true coordinators can use it.
      */
     private String coordinatorNameSpace;
@@ -151,7 +151,6 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
             return;
         }
 
-        this.participantId = this.participantNameSpace+"/"+this.balanceServerConfiguration.getParticipantId();
         this.participantMetaInfo = new ParticipantMetaInfo();
         this.participantMetaInfo.setHost(NetUtils.getIp());
 
@@ -181,6 +180,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         this.coordinatorNameSpace = this.balanceNameSpace + "/"+ COORDINATOR_S;
         //create /balance-server/balanceId-xx/participants
         this.participantNameSpace = this.balanceNameSpace + "/"+ PARTICIPANTS_S;
+        //participantId : create /balance-server/balanceId-xx/participants/xxx
+        this.participantId = this.participantNameSpace+"/"+this.balanceServerConfiguration.getParticipantId();
 
         //create /balance-server/balanceId-xx/
         createBalanceNameSpace(this.balanceNameSpace, data);
