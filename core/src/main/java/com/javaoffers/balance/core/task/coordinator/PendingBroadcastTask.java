@@ -2,7 +2,7 @@ package com.javaoffers.balance.core.task.coordinator;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
-import com.javaoffers.balance.core.task.BalanceTask;
+import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
 import com.javaoffers.balance.spi.role.Coordinator;
@@ -19,6 +19,7 @@ public class PendingBroadcastTask extends CoordinatorTask {
 
     @Override
     public void work() {
+        System.out.println("开始pending : "+ getBalanceServer().getBalanceServerConfiguration().getCoordinatorId());
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
             BalanceServerConfiguration serverConfiguration = balanceServer.getBalanceServerConfiguration();
@@ -30,7 +31,7 @@ public class PendingBroadcastTask extends CoordinatorTask {
                     TimeOutBroadcastCheckTask.WAITE_SECOND_30);
         }catch (BroadcastException e) {
            e.printStackTrace();
-            balanceServer.work(new ConsistencyCheckTask(balanceServer));
+            balanceServer.work(new ConsistencyCheckTask(balanceServer,"PendingBroadcastTask"));
         } catch (Exception e) {
             e.printStackTrace();
         }

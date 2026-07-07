@@ -29,6 +29,11 @@ public class ParticipantAckTask extends ParticipantTask {
 
     @Override
     public void work() {
+        System.out.println("开始 参与者 ack : "
+                + getBalanceServer().getBalanceServerConfiguration().getCoordinatorId()
+                + ":" + broadcastInfo.getSeq()
+                +": "+ this.broadcastInfo.getCommand());
+
         AbstractBalanceServer balanceServer = this.getBalanceServer();
 
         //update seq

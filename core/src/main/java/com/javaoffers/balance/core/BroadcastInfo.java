@@ -12,7 +12,10 @@ import java.util.Map;
  * 广播的信息.
  */
 public class BroadcastInfo implements Broadcast<Map<String,List<Integer>>>{
-
+    /**
+     * coordinatorId.
+     */
+    private String coordinatorId;
     /**
      * Broadcast segment information.
      * key: participantId, value: shardingId
@@ -29,10 +32,14 @@ public class BroadcastInfo implements Broadcast<Map<String,List<Integer>>>{
      */
     private long seq;
 
-    public BroadcastInfo(Map<String, List<Integer>> broadcastPartitions, Command command, long seq) {
+    public BroadcastInfo( String coordinatorId,
+                          Map<String, List<Integer>> broadcastPartitions,
+                         Command command,
+                         long seq) {
         this.broadcastPartitions = broadcastPartitions;
         this.command = command;
         this.seq = seq;
+        this.coordinatorId = coordinatorId;
     }
 
     @Override

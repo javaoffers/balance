@@ -1,11 +1,10 @@
 package com.javaoffers.balance.core.task.coordinator;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
-import com.javaoffers.balance.core.BalanceServerConfiguration;
 import com.javaoffers.balance.core.CoordinatorMetaInfo;
+import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
-import com.javaoffers.balance.spi.role.Coordinator;
 
 /**
  * all participant done running Command -> FinishBroadcastTask
@@ -26,7 +25,7 @@ public class FinishBroadcastTask extends CoordinatorTask {
             //don't broadcast.
         }catch (BroadcastException e) {
            e.printStackTrace();
-            balanceServer.work(new ConsistencyCheckTask(balanceServer));
+            balanceServer.work(new ConsistencyCheckTask(balanceServer, "FinishBroadcastTask"));
         } catch (Exception e) {
             e.printStackTrace();
         }

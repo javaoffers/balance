@@ -18,10 +18,10 @@ public interface BalanceServer<T> {
 
     /**
      * Create coordinators.
-     * @param coordinatorId The entire service must be the same
+     * @param coordinatorNameSpace The entire service must be the same
      * @return
      */
-    boolean createCoordinator(String coordinatorId, T data);
+    boolean createCoordinator(String coordinatorNameSpace, T data);
 
     /**
      * delete coordinatorId
@@ -32,17 +32,17 @@ public interface BalanceServer<T> {
 
     /**
      *  update Coordinator
-     * @param coordinatorId coordinatorId
+     * @param coordinatorNameSpace coordinatorId
      * @param data data
      * @return
      */
-    boolean updateCoordinator(String coordinatorId, T data);
+    boolean updateCoordinator(String coordinatorNameSpace, T data);
 
     /**
      * read coordinator meta info. Every reading is the latest data.
      * @return
      */
-    T syncCoordinatorMetaInfo();
+    T syncCoordinatorId();
 
     /**
      * Create Participant.

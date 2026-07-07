@@ -15,17 +15,20 @@ public class ZookeeperBalanceServerSample {
 
     public static void main(String[] args) throws InterruptedException {
         for(int i=0; i<5; i++){
-            CuratorFramework curatorFramework = getCuratorFramework();
-            curatorFramework.start();
-            String id = UUID.randomUUID().toString();
-            ZookeeperBalanceServer zookeeperBalanceServer =
-                    new ZookeeperBalanceServer(curatorFramework,
-                            5, id, new ZookeeperBalanceCoordinator(),
-                            new ZookeeperBalanceParticipant());
-            zookeeperBalanceServer.start();
+            new Thread(()->{
+                CuratorFramework curatorFramework = getCuratorFramework();
+                curatorFramework.start();
+                String id = UUID.randomUUID().toString();
+                System.out.println("ID==>"+id);
+                ZookeeperBalanceServer zookeeperBalanceServer =
+                        new ZookeeperBalanceServer(curatorFramework,
+                                5, id, new ZookeeperBalanceCoordinator(),
+                                new ZookeeperBalanceParticipant());
+                zookeeperBalanceServer.start();
+            }).start();
         }
 
-        System.out.printf("========》");
+        System.out.printf("========》started");
 
         Thread.currentThread().join();
     }

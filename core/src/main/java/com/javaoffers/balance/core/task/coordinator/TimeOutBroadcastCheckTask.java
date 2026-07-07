@@ -38,12 +38,14 @@ public class TimeOutBroadcastCheckTask extends CoordinatorTask {
 
     @Override
     public void work() {
+
         AbstractBalanceServer balanceServer = getBalanceServer();
         //I t's outdated. it mean timeout task is expire time.
         // because there is new pending task or sharding had broadcasted
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Command lastBroadcastCommand = coordinatorMetaInfo.getLastBroadcastCommand();
-
+        System.out.println("TimeOutBroadcastCheckTask : run"
+                + this.seq+":"+ balanceServer.getSeq()+":"+lastBroadcastCommand);
         if(this.seq != balanceServer.getSeq() || lastBroadcastCommand == Command.FINISH){
             return;
         }

@@ -16,13 +16,17 @@ import java.util.Map;
  * @author cao ming jie create by 2026/6/29
  */
 public class DecideTask extends CoordinatorTask {
+    private String from;
 
-    public DecideTask(AbstractBalanceServer balanceServer) {
+    public DecideTask(AbstractBalanceServer balanceServer, String from) {
         super(balanceServer);
+        this.from = from;
     }
 
     @Override
     public void work() {
+        System.out.println(from + "开始 Decide : "+ getBalanceServer().getBalanceServerConfiguration().getCoordinatorId());
+
         AbstractBalanceServer balanceServer = getBalanceServer();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();

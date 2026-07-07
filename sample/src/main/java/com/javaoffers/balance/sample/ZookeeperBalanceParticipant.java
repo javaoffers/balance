@@ -7,8 +7,19 @@ import com.javaoffers.balance.spi.Command;
 public class ZookeeperBalanceParticipant extends BalanceParticipant {
 
     public Command accept(BroadcastInfo broadcast) {
-
-        return null;
+        Command command = null;
+        switch (broadcast.getCommand()){
+            case PENDING:
+                command = Command.PENDING_DONE;
+                break;
+            case SHARDING:
+                command = Command.SHARDING_DONE;
+                break;
+            case RUNNING:
+                command = Command.RUNNING_DONE;
+        }
+        System.out.println("协调者接受命令："+broadcast.toString() + " 响应命令："+command);
+        return command;
     }
 
 }

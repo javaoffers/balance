@@ -1,9 +1,10 @@
-package com.javaoffers.balance.core.task.coordinator;
+package com.javaoffers.balance.core.task;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.CoordinatorMetaInfo;
 import com.javaoffers.balance.core.ParticipantMetaInfo;
-import com.javaoffers.balance.core.task.BalanceTask;
+import com.javaoffers.balance.core.task.coordinator.CoordinatorTask;
+import com.javaoffers.balance.core.task.coordinator.DecideTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.role.Role;
@@ -15,20 +16,23 @@ import java.util.Set;
 /**
  * Consistency check is only triggered when the service starts or broadcast fails.
  */
-public class ConsistencyCheckTask extends CoordinatorTask {
-
-    public ConsistencyCheckTask(AbstractBalanceServer balanceServer) {
+public class ConsistencyCheckTask extends BalanceTask {
+    private String from;
+    public ConsistencyCheckTask(AbstractBalanceServer balanceServer,String from) {
         super(balanceServer);
+        this.from = from;
     }
 
     @Override
-    public void work() {
+    public void run() {
         AbstractBalanceServer balanceServer = getBalanceServer();
         Role role = balanceServer.getRole();
+        System.out.println(from+":当前的角色："+role.name() +
+                ": " + balanceServer.getBalanceServerConfiguration().getCoordinatorId());
         switch (role) {
             case COORDINATOR:
                 //Read the latest coordinator messages from the cluster
-                String coordinatorInfo = balanceServer.syncCoordinatorMetaInfo();
+                String coordinatorInfo = balanceServer.syncCoordinatorId();
                 if (coordinatorInfo != null) {
                     CoordinatorMetaInfo synCm = GsonUtils.gson.fromJson(coordinatorInfo, CoordinatorMetaInfo.class);
                     CoordinatorMetaInfo cm = balanceServer.getCoordinatorMetaInfo();
@@ -51,7 +55,7 @@ public class ConsistencyCheckTask extends CoordinatorTask {
                         }
                         cm.setOnlineParticipantIds(onlineParticipantIds);
                         //start pending. when init participant do this
-                        balanceServer.work(new DecideTask(balanceServer));
+                        balanceServer.work(new DecideTask(balanceServer, "ConsistencyCheckTask"));
                     }
                     return;
                 } else {
@@ -62,7 +66,7 @@ public class ConsistencyCheckTask extends CoordinatorTask {
             case PARTICIPANT:
                 //检查一下coordinate在不在
                 String participantMetaInfo = balanceServer.syncParticipantMetaInfo();
-                String coordinatorMetaInfo = balanceServer.syncCoordinatorMetaInfo();
+                String coordinatorMetaInfo = balanceServer.syncCoordinatorId();
                 if (participantMetaInfo == null || coordinatorMetaInfo == null) {
                     balanceServer.start();
                 }

@@ -11,9 +11,11 @@ import org.apache.curator.framework.recipes.cache.NodeCache;
 import org.apache.curator.framework.recipes.cache.PathChildrenCache;
 import org.apache.curator.framework.state.ConnectionState;
 import org.apache.zookeeper.CreateMode;
+import org.apache.zookeeper.KeeperException;
 import org.apache.zookeeper.ZooDefs;
 import org.apache.zookeeper.data.ACL;
 import org.apache.zookeeper.data.Id;
+import org.apache.zookeeper.data.Stat;
 
 import java.io.IOException;
 import java.util.*;
@@ -39,7 +41,6 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 ZookeeperBalanceServer.this.start();
             }
         });
-        this.start();
     }
 
     public ZookeeperBalanceServer(CuratorFramework curatorFramework, BalanceServerConfiguration balanceServerConfiguration) {
@@ -53,7 +54,6 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 ZookeeperBalanceServer.this.start();
             }
         });
-        this.start();
     }
 
     @Override
@@ -70,6 +70,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 seq = Math.max(seq, participantMetaInfo.getSeq());
             }
             return seq;
+        } catch (KeeperException.NoNodeException e) {
+            return seq;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -83,6 +85,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                         .withMode(CreateMode.PERSISTENT)
                         .forPath(balanceId, data.getBytes());
             }
+        } catch (KeeperException.NodeExistsException existsException) {
+
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -92,28 +96,36 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     public void createParticipantNameSpace(String participantId) {
         try {
             if (!checkExists(participantId)) {
-                this.curatorFramework.create().creatingParentsIfNeeded().withMode(CreateMode.EPHEMERAL).forPath(participantId);
+                this.curatorFramework.create().creatingParentsIfNeeded().forPath(participantId);
             }
+        } catch (KeeperException.NodeExistsException existsException) {
+
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
     @Override
-    public boolean createCoordinator(String coordinatorId, String data) {
+    public boolean createCoordinator(String coordinatorNameSpace, String data) {
         try {
-            if (!checkExists(coordinatorId)) {
-                ArrayList<ACL> acls = new ArrayList<>();
-                ACL digestAcl = new ACL(ZooDefs.Perms.ALL, new Id("digest", "host:" + coordinatorId));
-                acls.add(digestAcl);
-
-                // 规则2: 其他所有人（world:anyone）只有读权限
-                acls.add(new ACL(ZooDefs.Perms.READ, ZooDefs.Ids.ANYONE_ID_UNSAFE));
-
-                this.curatorFramework.create().creatingParentsIfNeeded().withMode(CreateMode.EPHEMERAL)
-                        .withACL(acls).forPath(coordinatorId, data.getBytes());
+            if (checkExists(coordinatorNameSpace)) {
+                byte[] bytes = this.curatorFramework.getData().forPath(coordinatorNameSpace);
+                CoordinatorMetaInfo coordinatorMetaInfo = GsonUtils.gson.fromJson(new String(bytes), CoordinatorMetaInfo.class);
+                return coordinatorMetaInfo.getCoordinatorId().equalsIgnoreCase(this.getBalanceServerConfiguration().getCoordinatorId());
             }
+            ArrayList<ACL> acls = new ArrayList<>();
+            ACL digestAcl = new ACL(ZooDefs.Perms.ALL, new Id("digest", "host:" + coordinatorNameSpace));
+            acls.add(digestAcl);
+
+            // 规则2: 其他所有人（world:anyone）只有读权限
+            acls.add(new ACL(ZooDefs.Perms.READ, ZooDefs.Ids.ANYONE_ID_UNSAFE));
+
+            String s = this.curatorFramework.create().creatingParentsIfNeeded().withMode(CreateMode.EPHEMERAL)
+                    .withACL(acls).forPath(coordinatorNameSpace, data.getBytes());
+            System.out.println("=====>" + s);
             return true;
+        } catch (KeeperException.NodeExistsException existsException) {
+            return false;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -126,15 +138,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 this.curatorFramework.delete().forPath(coordinatorId);
             }
             return true;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public boolean updateCoordinator(String coordinatorId, String data) {
-        try {
-            this.curatorFramework.setData().forPath(coordinatorId, data.getBytes());
+        } catch (KeeperException.NoNodeException noNodeException) {
             return true;
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -142,14 +146,33 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     }
 
     @Override
-    public String syncCoordinatorMetaInfo() {
-        byte[] bytes = null;
+    public boolean updateCoordinator(String coordinatorNameSpace, String data) {
+        System.out.println("广播数据："
+                + this.getBalanceServerConfiguration().getCoordinatorId()
+                + ":" + data);
         try {
-            bytes = this.curatorFramework.getData().forPath(this.getCoordinatorNameSpace());
+            this.curatorFramework.setData().forPath(coordinatorNameSpace, data.getBytes());
+            return true;
+        } catch (KeeperException.NoNodeException
+                 | KeeperException.NoAuthException noNodeException) {
+            noNodeException.printStackTrace();
+            return false;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        if (bytes != null || bytes.length > 0) {
+    }
+
+    @Override
+    public String syncCoordinatorId() {
+        byte[] bytes = null;
+        try {
+            bytes = this.curatorFramework.getData().forPath(this.getCoordinatorNameSpace());
+        } catch (KeeperException.NoNodeException e) {
+            return null;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        if (bytes != null && bytes.length > 0) {
             return new String(bytes);
         }
         return null;
@@ -159,8 +182,11 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     public boolean createParticipant(String participantId, String data) {
         try {
             if (!checkExists(participantId)) {
-                this.curatorFramework.create().creatingParentsIfNeeded().forPath(participantId, data.getBytes());
+                this.curatorFramework.create().creatingParentsIfNeeded()
+                        .withMode(CreateMode.EPHEMERAL).forPath(participantId, data.getBytes());
             }
+            return true;
+        } catch (KeeperException.NodeExistsException existsException) {
             return true;
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -174,6 +200,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 this.curatorFramework.delete().forPath(participantId);
             }
             return true;
+        } catch (KeeperException.NoNodeException e) {
+            return true;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -184,6 +212,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         try {
             this.curatorFramework.setData().forPath(participantId, data.getBytes());
             return true;
+        } catch (KeeperException.NoNodeException e) {
+            return false;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -196,6 +226,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             if (bytes != null || bytes.length > 0) {
                 return new String(bytes);
             }
+        } catch (KeeperException.NoNodeException e) {
+            return null;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -209,6 +241,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             if (bytes != null || bytes.length > 0) {
                 return new String(bytes);
             }
+        } catch (KeeperException.NoNodeException e) {
+            return null;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -269,7 +303,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     @Override
     public void listenerCoordinator(CoordinatorListener<?> coordinatorListener) {
         final CoordinatorListenerImpl cl = (CoordinatorListenerImpl) coordinatorListener;
-        NodeCache nodeCache = new NodeCache(curatorFramework, "/path", true);
+        NodeCache nodeCache = new NodeCache(curatorFramework, this.getCoordinatorNameSpace(), false);
         nodeCache.getListenable().addListener(() -> {
             ChildData data = nodeCache.getCurrentData();
             if (data != null) {
@@ -286,7 +320,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             }
         });
         try {
-            nodeCache.start(true);
+            nodeCache.start(false);
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 try {
                     nodeCache.close();

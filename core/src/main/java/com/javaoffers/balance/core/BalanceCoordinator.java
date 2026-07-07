@@ -29,7 +29,8 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
         Set<String> onlineParticipant = coordinatorMetaInfo.getOnlineParticipantIds().keySet();
         Map<String, List<Integer>> sharding = sharding(shardingNum, lastPartitionsDesignation, onlineParticipant);
-        BroadcastInfo broadcastInfo = new BroadcastInfo(sharding, Command.SHARDING, balanceServer.getNextSeq());
+        BroadcastInfo broadcastInfo = new BroadcastInfo(coordinatorMetaInfo.getCoordinatorId(),
+                sharding, Command.SHARDING, balanceServer.getNextSeq());
         coordinatorMetaInfo.synLastBroadcastMetaInfo(broadcastInfo);
         log.info("sharding info : {}", broadcastInfo);
         //Broadcast it out
@@ -45,9 +46,10 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         for(String parId : participantIds){
             pendingPars.put(parId, Collections.EMPTY_LIST);
         }
-        BroadcastInfo broadcastInfo = new BroadcastInfo(pendingPars, Command.PENDING, balanceServer.getNextSeq());
+        BroadcastInfo broadcastInfo = new BroadcastInfo(coordinatorMetaInfo.getCoordinatorId(),
+                pendingPars, Command.PENDING, balanceServer.getNextSeq());
         coordinatorMetaInfo.synLastBroadcastMetaInfo(broadcastInfo);
-        log.info("pending info : {}", broadcastInfo);
+        System.out.println("pending info : " + broadcastInfo);
         balanceServer.updateCoordinator(broadcastInfo.toString());
     }
 
@@ -60,7 +62,8 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         for(String parId : participantIds){
             pendingPars.put(parId, Collections.EMPTY_LIST);
         }
-        BroadcastInfo broadcastInfo = new BroadcastInfo(pendingPars, Command.RUNNING, balanceServer.getNextSeq());
+        BroadcastInfo broadcastInfo = new BroadcastInfo(coordinatorMetaInfo.getCoordinatorId(),
+                pendingPars, Command.RUNNING, balanceServer.getNextSeq());
         coordinatorMetaInfo.setLastBroadcastCommand(Command.RUNNING);
         coordinatorMetaInfo.setLastBroadcastSeq(broadcastInfo.getSeq());
         log.info("running info : {}", broadcastInfo);

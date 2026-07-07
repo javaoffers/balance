@@ -28,6 +28,8 @@ public class AccessParticipantAckTask extends CoordinatorTask {
 
     @Override
     public void work() {
+        System.out.println("开始 协调者ack : "+ getBalanceServer().getBalanceServerConfiguration().getCoordinatorId());
+
         AbstractBalanceServer balanceServer = getBalanceServer();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
 
