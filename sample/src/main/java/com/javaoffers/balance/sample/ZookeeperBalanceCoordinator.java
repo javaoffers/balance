@@ -19,10 +19,10 @@ public class ZookeeperBalanceCoordinator extends BalanceCoordinator {
         HashMap<String, List<Integer>> sharding = new HashMap<>();
         List<String> onlineParticipantList = new ArrayList<>(onlineParticipant);
         for(int i=0; i<shardingNum; i++){
-             sharding.putIfAbsent(onlineParticipantList.get(i % onlineParticipantList.size()),
-                     new ArrayList<>()).add(i);
+            String parId = onlineParticipantList.get(i % onlineParticipantList.size());
+            sharding.putIfAbsent(parId, new ArrayList<>());
+            sharding.get(parId).add(i);
         }
-
         return sharding;
     }
 }

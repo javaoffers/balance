@@ -32,12 +32,12 @@ public class DecideTask extends CoordinatorTask {
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
         int shardingNum = balanceServer.getBalanceServerConfiguration().getShardingNum();
         if(shardingNum == -1){
-            balanceServer.work(new PendingBroadcastTask(balanceServer));
+            balanceServer.work(new PendingBroadcastTask(balanceServer,"DecideTask-1"));
             return;
         }
         long count = onlineParticipantIds.values().stream().filter(command -> command != Command.NODE).count();
         if(count<shardingNum){
-            balanceServer.work(new PendingBroadcastTask(balanceServer));
+            balanceServer.work(new PendingBroadcastTask(balanceServer,"DecideTask-"+shardingNum));
             return;
         }
 

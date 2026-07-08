@@ -12,14 +12,15 @@ import com.javaoffers.balance.spi.role.Coordinator;
  * TimeOutBroadcastTask -> PendingBroadcastTask
  */
 public class PendingBroadcastTask extends CoordinatorTask {
-
-    public PendingBroadcastTask(AbstractBalanceServer balanceServer) {
+    private String from;
+    public PendingBroadcastTask(AbstractBalanceServer balanceServer,String from) {
         super(balanceServer);
+        this.from = from;
     }
 
     @Override
     public void work() {
-        System.out.println("开始pending : "+ getBalanceServer().getBalanceServerConfiguration().getCoordinatorId());
+        System.out.println(from+": 开始pending : "+ getBalanceServer().getBalanceServerConfiguration().getCoordinatorId());
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
             BalanceServerConfiguration serverConfiguration = balanceServer.getBalanceServerConfiguration();

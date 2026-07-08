@@ -61,7 +61,25 @@ public enum Command {
      */
     private Role role;
 
+    /**
+     * Expected orders
+     */
+    private Command expectCommand;
+
     Command(Role role){
         this.role = role;
+    }
+
+    public Command expectCommand(){
+        switch (this){
+            case PENDING:
+                return PENDING_DONE;
+            case SHARDING:
+                return SHARDING_DONE;
+            case RUNNING:
+                return RUNNING_DONE;
+            default:
+                throw  new UnsupportedOperationException();
+        }
     }
 }

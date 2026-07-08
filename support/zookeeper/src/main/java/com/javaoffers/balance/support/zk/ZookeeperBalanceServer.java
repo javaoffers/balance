@@ -16,13 +16,19 @@ import org.apache.zookeeper.ZooDefs;
 import org.apache.zookeeper.data.ACL;
 import org.apache.zookeeper.data.Id;
 import org.apache.zookeeper.data.Stat;
+import org.apache.zookeeper.server.auth.DigestAuthenticationProvider;
 
 import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     private CuratorFramework curatorFramework;
+
+    private volatile String digest;
+
+    private ArrayList<ACL> acls = new ArrayList<>();
 
     public ZookeeperBalanceServer(CuratorFramework curatorFramework,
                                   int shardingNum,
@@ -41,19 +47,21 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 ZookeeperBalanceServer.this.start();
             }
         });
-    }
 
-    public ZookeeperBalanceServer(CuratorFramework curatorFramework, BalanceServerConfiguration balanceServerConfiguration) {
-        super(balanceServerConfiguration);
-        this.curatorFramework = curatorFramework;
-        if (this.curatorFramework.getState() != CuratorFrameworkState.STARTED) {
-            throw new IllegalArgumentException("CuratorFrameworkState is not started");
+        try {
+            //
+            this.digest = "host:" + id;;
+            ACL digestAcl = new ACL(ZooDefs.Perms.ALL, new Id("digest",
+                    DigestAuthenticationProvider.generateDigest(this.digest)));
+            acls.add(digestAcl);
+
+            // 规则2: 其他所有人（world:anyone）只有读权限
+            acls.add(new ACL(ZooDefs.Perms.READ, ZooDefs.Ids.ANYONE_ID_UNSAFE));
+
+            this.curatorFramework.getZookeeperClient().getZooKeeper().addAuthInfo("digest", this.digest.getBytes());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
-        this.curatorFramework.getConnectionStateListenable().addListener((cf, cs) -> {
-            if (cs == ConnectionState.RECONNECTED) {
-                ZookeeperBalanceServer.this.start();
-            }
-        });
     }
 
     @Override
@@ -113,15 +121,9 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 CoordinatorMetaInfo coordinatorMetaInfo = GsonUtils.gson.fromJson(new String(bytes), CoordinatorMetaInfo.class);
                 return coordinatorMetaInfo.getCoordinatorId().equalsIgnoreCase(this.getBalanceServerConfiguration().getCoordinatorId());
             }
-            ArrayList<ACL> acls = new ArrayList<>();
-            ACL digestAcl = new ACL(ZooDefs.Perms.ALL, new Id("digest", "host:" + coordinatorNameSpace));
-            acls.add(digestAcl);
-
-            // 规则2: 其他所有人（world:anyone）只有读权限
-            acls.add(new ACL(ZooDefs.Perms.READ, ZooDefs.Ids.ANYONE_ID_UNSAFE));
 
             String s = this.curatorFramework.create().creatingParentsIfNeeded().withMode(CreateMode.EPHEMERAL)
-                    .withACL(acls).forPath(coordinatorNameSpace, data.getBytes());
+                    .withACL(this.acls).forPath(coordinatorNameSpace, data.getBytes());
             System.out.println("=====>" + s);
             return true;
         } catch (KeeperException.NodeExistsException existsException) {

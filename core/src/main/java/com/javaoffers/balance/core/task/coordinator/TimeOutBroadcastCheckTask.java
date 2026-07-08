@@ -3,6 +3,7 @@ package com.javaoffers.balance.core.task.coordinator;
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.CoordinatorMetaInfo;
 import com.javaoffers.balance.core.task.BalanceTask;
+import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.role.Role;
 
@@ -44,19 +45,21 @@ public class TimeOutBroadcastCheckTask extends CoordinatorTask {
         // because there is new pending task or sharding had broadcasted
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Command lastBroadcastCommand = coordinatorMetaInfo.getLastBroadcastCommand();
+        Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
         System.out.println("TimeOutBroadcastCheckTask : run"
-                + this.seq+":"+ balanceServer.getSeq()+":"+lastBroadcastCommand);
+                + this.seq+":"+ balanceServer.getSeq()+":"
+                +lastBroadcastCommand+ GsonUtils.gson.toJson(onlineParticipantIds));
         if(this.seq != balanceServer.getSeq() || lastBroadcastCommand == Command.FINISH){
             return;
         }
 
-        Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
+        Command expectCommand = lastBroadcastCommand.expectCommand();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
         List<String> partitionsIdList = new ArrayList<>(lastPartitionsDesignation.values());
         for(String pId : partitionsIdList){
             Command command = onlineParticipantIds.get(pId);
-            if(command != lastBroadcastCommand){
-                balanceServer.work(new PendingBroadcastTask(balanceServer));
+            if(command != expectCommand){
+                balanceServer.work(new PendingBroadcastTask(balanceServer,"TimeOutBroadcastCheckTask"));
                 break;
             }
         }

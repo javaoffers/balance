@@ -11,6 +11,9 @@ import com.javaoffers.balance.spi.role.Participant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * desc.
  * for role of participant
@@ -44,16 +47,30 @@ public class ParticipantAckTask extends ParticipantTask {
             balanceServer.updateParticipant(participantMetaInfo.toString());
             return;
         }
+
+
+
         //process command
         BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
         Participant participant = configuration.getParticipant();
         Command command = this.broadcastInfo.getCommand();
+        Map<String, List<Integer>> data = this.broadcastInfo.getData();
+        //igonre
+        if(!data.containsKey(configuration.getParticipantId())){
+            return;
+        }
+        List<Integer> shardingNums = data.get(configuration.getParticipantId());
+
         switch (command){
             case PENDING:
             case SHARDING:
             case RUNNING:
+
                 Command accept = participant.accept(this.broadcastInfo);
                 ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
+                if(command == Command.SHARDING){
+                    participantMetaInfo.setPartitionsDesignation(shardingNums);
+                }
                 participantMetaInfo.setCommand(accept);
                 participantMetaInfo.setSeq(broadcastInfo.getSeq());
                 balanceServer.updateParticipant(participantMetaInfo.toString());

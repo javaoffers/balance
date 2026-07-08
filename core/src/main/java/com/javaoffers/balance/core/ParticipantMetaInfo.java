@@ -3,7 +3,9 @@ package com.javaoffers.balance.core;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ParticipantMetaInfo {
@@ -21,19 +23,19 @@ public class ParticipantMetaInfo {
     /**
      * this value from Coordinator server
      */
-    private long seq = 0;
+    private volatile long seq = 0;
 
     /**
      * this value from Coordinator server
      * key: partitionID.
      * value: participantID.
      */
-    private Map<Integer, String> partitionsDesignation = new HashMap<>();
+    private volatile List<Integer> shardingNums  = new ArrayList<>();
 
     /**
      * indicates the state of participate .
      */
-    private Command command = Command.NODE;
+    private volatile Command command = Command.NODE;
 
     public String getHost() {
         return host;
@@ -43,8 +45,8 @@ public class ParticipantMetaInfo {
         return seq;
     }
 
-    public Map<Integer, String> getPartitionsDesignation() {
-        return partitionsDesignation;
+    public List<Integer> getShardingNums() {
+        return shardingNums;
     }
 
     public void setHost(String host) {
@@ -55,8 +57,8 @@ public class ParticipantMetaInfo {
         this.seq = seq;
     }
 
-    public void setPartitionsDesignation(Map<Integer, String> partitionsDesignation) {
-        this.partitionsDesignation = partitionsDesignation;
+    public void setPartitionsDesignation(List<Integer> shardingNums) {
+        this.shardingNums = shardingNums;
     }
 
     @Override
