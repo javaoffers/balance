@@ -51,6 +51,11 @@ public class CoordinatorMetaInfo {
     private volatile Map<Integer, String> lastPartitionsDesignation = new HashMap<>();
 
     /**
+     * Get participants for the final broadcast
+     */
+    private volatile Set<String> lastBroadcastPartitionIds = new HashSet<>();
+
+    /**
      * command of last broadcast.
      * if {@link Command#FINISH} . don't broadcast. meant that it finish.
      */
@@ -110,16 +115,23 @@ public class CoordinatorMetaInfo {
         this.onlineParticipantIds.remove(participantId);
     }
 
+    public Set<String> getLastBroadcastPartitionIds() {
+        return lastBroadcastPartitionIds;
+    }
+
     public void synLastBroadcastMetaInfo(BroadcastInfo broadcastInfo) {
         this.lastBroadcastCommand = broadcastInfo.getCommand();
         this.lastBroadcastSeq = broadcastInfo.getSeq();
         Map<String, List<Integer>> data = broadcastInfo.getData();
         HashMap<Integer, String> newDe = new HashMap<>();
+        HashSet<String> lastBroadcastPartitionIds = new HashSet<>();
         data.forEach((key,list)->{
             for(Integer parId:list){
                 newDe.put(parId, key);
             }
+            lastBroadcastPartitionIds.add(key);
         });
+        this.lastBroadcastPartitionIds = lastBroadcastPartitionIds;
         this.lastPartitionsDesignation = newDe;
     }
 }

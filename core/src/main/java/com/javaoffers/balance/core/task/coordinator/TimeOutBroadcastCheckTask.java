@@ -10,6 +10,7 @@ import com.javaoffers.balance.spi.role.Role;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * desc.
@@ -54,9 +55,9 @@ public class TimeOutBroadcastCheckTask extends CoordinatorTask {
         }
 
         Command expectCommand = lastBroadcastCommand.expectCommand();
-        Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
-        List<String> partitionsIdList = new ArrayList<>(lastPartitionsDesignation.values());
-        for(String pId : partitionsIdList){
+        Set<String> lastBroadcastPartitionIds = coordinatorMetaInfo.getLastBroadcastPartitionIds();
+
+        for(String pId : lastBroadcastPartitionIds){
             Command command = onlineParticipantIds.get(pId);
             if(command != expectCommand){
                 balanceServer.work(new PendingBroadcastTask(balanceServer,"TimeOutBroadcastCheckTask"));

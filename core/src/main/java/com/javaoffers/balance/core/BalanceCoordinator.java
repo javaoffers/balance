@@ -66,7 +66,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
         Collection<String> participantIds = new ArrayList<>(lastPartitionsDesignation.values());
         HashMap<String, List<Integer>> pendingPars = new HashMap<>();
-        for(String parId : participantIds){
+        for(String parId : participantIds) {
             pendingPars.put(parId, Collections.EMPTY_LIST);
         }
         BroadcastInfo broadcastInfo = new BroadcastInfo(coordinatorMetaInfo.getCoordinatorId(),
