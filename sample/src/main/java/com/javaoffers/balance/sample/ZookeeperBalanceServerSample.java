@@ -1,6 +1,6 @@
 package com.javaoffers.balance.sample;
 
-import com.javaoffers.balance.core.BalanceServerConfiguration;
+import com.javaoffers.balance.support.zk.ZookeeperBalanceParticipant;
 import com.javaoffers.balance.support.zk.ZookeeperBalanceServer;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.CuratorFrameworkFactory;
@@ -14,7 +14,7 @@ import java.util.UUID;
 public class ZookeeperBalanceServerSample {
 
     public static void main(String[] args) throws InterruptedException {
-        for(int i=0; i<1; i++){
+        for(int i=0; i<32; i++){
             new Thread(()->{
                 CuratorFramework curatorFramework = getCuratorFramework();
                 curatorFramework.start();
@@ -22,7 +22,7 @@ public class ZookeeperBalanceServerSample {
                 System.out.println("ID==>"+id);
                 ZookeeperBalanceServer zookeeperBalanceServer =
                         new ZookeeperBalanceServer(curatorFramework,
-                                5, id, new ZookeeperBalanceCoordinator(),
+                                20, id, new com.javaoffers.balance.support.zk.ZookeeperBalanceCoordinator(),
                                 new ZookeeperBalanceParticipant());
                 zookeeperBalanceServer.start();
             }).start();

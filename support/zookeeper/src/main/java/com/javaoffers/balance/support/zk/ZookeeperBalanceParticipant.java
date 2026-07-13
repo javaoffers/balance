@@ -1,4 +1,4 @@
-package com.javaoffers.balance.sample;
+package com.javaoffers.balance.support.zk;
 
 import com.javaoffers.balance.core.BalanceParticipant;
 import com.javaoffers.balance.core.BroadcastInfo;
