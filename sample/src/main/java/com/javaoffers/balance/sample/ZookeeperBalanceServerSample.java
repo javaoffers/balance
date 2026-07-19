@@ -1,5 +1,6 @@
 package com.javaoffers.balance.sample;
 
+import com.javaoffers.balance.support.zk.ZookeeperBalanceCoordinator;
 import com.javaoffers.balance.support.zk.ZookeeperBalanceParticipant;
 import com.javaoffers.balance.support.zk.ZookeeperBalanceServer;
 import org.apache.curator.framework.CuratorFramework;
@@ -22,7 +23,7 @@ public class ZookeeperBalanceServerSample {
                 System.out.println("ID==>"+id);
                 ZookeeperBalanceServer zookeeperBalanceServer =
                         new ZookeeperBalanceServer(curatorFramework,
-                                20, id, new com.javaoffers.balance.support.zk.ZookeeperBalanceCoordinator(),
+                                20, id, new ZookeeperBalanceCoordinator(),
                                 new ZookeeperBalanceParticipant());
                 zookeeperBalanceServer.start();
             }).start();

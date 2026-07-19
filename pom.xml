@@ -21,6 +21,7 @@
         <module>core</module>
         <module>support</module>
         <module>sample</module>
+        <module>job</module>
     </modules>
     <dependencies>
 
