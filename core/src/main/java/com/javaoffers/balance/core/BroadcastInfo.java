@@ -32,6 +32,11 @@ public class BroadcastInfo implements Broadcast<Map<String,List<Integer>>>{
      */
     private long seq;
 
+    /**
+     * 扩展的信息
+     */
+    private String extObj;
+
     public BroadcastInfo( String coordinatorId,
                           Map<String, List<Integer>> broadcastPartitions,
                          Command command,
@@ -64,5 +69,13 @@ public class BroadcastInfo implements Broadcast<Map<String,List<Integer>>>{
     @Override
     public String toString() {
         return GsonUtils.gson.toJson(this);
+    }
+
+    public String getExtObj() {
+        return extObj;
+    }
+
+    public void setExtObj(String extObj) {
+        this.extObj = extObj;
     }
 }
