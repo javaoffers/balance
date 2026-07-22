@@ -13,6 +13,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -21,6 +23,8 @@ import java.util.stream.Collectors;
 public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceServer> {
 
     private static final Logger log = LoggerFactory.getLogger(BalanceCoordinator.class);
+
+    private Function<BroadcastInfo,BroadcastInfo> consumer = broadcastInfo -> broadcastInfo;
 
     @Override
     public synchronized void shardingBroadcast(AbstractBalanceServer balanceServer) {
@@ -33,8 +37,8 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
                 sharding, Command.SHARDING, balanceServer.getNextSeq());
         coordinatorMetaInfo.synLastBroadcastMetaInfo(broadcastInfo);
         log.info("sharding info : {}", broadcastInfo);
-        //Broadcast it out
-        balanceServer.updateCoordinator(broadcastInfo.toString());
+        //Broadcast it out;
+        balanceServer.updateCoordinator(consumer.apply(broadcastInfo).toString());
     }
 
     @Override
@@ -57,7 +61,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
                 pendingPars, Command.PENDING, balanceServer.getNextSeq());
         coordinatorMetaInfo.synLastBroadcastMetaInfo(broadcastInfo);
         System.out.println("pending info : " + broadcastInfo);
-        balanceServer.updateCoordinator(broadcastInfo.toString());
+        balanceServer.updateCoordinator(consumer.apply(broadcastInfo).toString());
     }
 
     @Override
@@ -74,7 +78,12 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         coordinatorMetaInfo.setLastBroadcastCommand(Command.RUNNING);
         coordinatorMetaInfo.setLastBroadcastSeq(broadcastInfo.getSeq());
         log.info("running info : {}", broadcastInfo);
-        balanceServer.updateCoordinator(broadcastInfo.toString());
+        balanceServer.updateCoordinator(consumer.apply(broadcastInfo).toString());
+    }
+
+    //设置BroadcastInfoConsumer
+    public void setBroadcastInfoConsumer(Function<BroadcastInfo,BroadcastInfo> consumer) {
+        this.consumer = consumer;
     }
 
     /**

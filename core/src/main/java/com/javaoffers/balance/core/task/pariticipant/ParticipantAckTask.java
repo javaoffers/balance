@@ -55,7 +55,7 @@ public class ParticipantAckTask extends ParticipantTask {
         Participant participant = configuration.getParticipant();
         Command command = this.broadcastInfo.getCommand();
         Map<String, List<Integer>> data = this.broadcastInfo.getData();
-        //igonre
+        //ignore
         if(!data.containsKey(configuration.getParticipantId())){
             return;
         }
