@@ -128,6 +128,9 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @param balanceTask bt
      */
     public void work(BalanceTask balanceTask){
+        if(this.role != Role.COORDINATOR){
+            throw new RuntimeException(this.role.name() +" Execution is not allowed");
+        }
         workExecutor.submit(balanceTask);
     }
 
@@ -137,6 +140,9 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @param waitSecond ws.
      */
     public void work(BalanceTask balanceTask, int waitSecond){
+        if(this.role != Role.COORDINATOR){
+            throw new RuntimeException(this.role.name() +" Execution is not allowed");
+        }
         workExecutor.schedule(balanceTask, waitSecond, TimeUnit.SECONDS);
     }
 
