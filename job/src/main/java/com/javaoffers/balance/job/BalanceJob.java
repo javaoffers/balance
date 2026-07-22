@@ -9,8 +9,8 @@ import java.util.List;
  */
 public interface BalanceJob {
     /**
-     * 只有master job 才会被调用. 并且改prepare 执行完才会执行job.
-     * @param shardingCount 总分片数
+     * 只有master job 才会被调用. 并且当 prepare 执行完才会执行job.
+     * @param shardingCount 总分片数 0 ~ n-1
      */
     public void prepare(int shardingCount);
 

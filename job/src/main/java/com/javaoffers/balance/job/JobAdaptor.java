@@ -3,6 +3,7 @@ package com.javaoffers.balance.job;
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
 import com.javaoffers.balance.core.BroadcastInfo;
+import com.javaoffers.balance.core.task.coordinator.RunningBroadcastTask;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.Broadcast;
 import com.javaoffers.balance.spi.Command;
@@ -19,6 +20,8 @@ import java.util.List;
  */
 public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participant<BroadcastInfo> {
 
+    private AbstractBalanceServer balanceServer;
+
     private Coordinator coordinator;
 
     private Participant participant;
@@ -30,9 +33,12 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     private String pid;
 
     public JobAdaptor(AbstractBalanceServer balanceServer, BalanceJob balanceJob) {
+        this.balanceServer = balanceServer;
         this.participant = balanceServer.getBalanceServerConfiguration().getParticipant();
         this.coordinator = balanceServer.getBalanceServerConfiguration().getCoordinator();
         this.balanceJob = balanceJob;
+        this.cid = balanceServer.getBalanceServerConfiguration().getCoordinatorId();
+        this.pid = balanceServer.getBalanceServerConfiguration().getParticipantId();
     }
 
     @Override
@@ -43,8 +49,6 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     @Override
     public void shardingBroadcast(AbstractBalanceServer balanceServer) throws BroadcastException {
         BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
-        int shardingNum = configuration.getShardingNum();
-        this.balanceJob.prepare(shardingNum);
         this.coordinator.shardingBroadcast(balanceServer);
     }
 
@@ -52,7 +56,8 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     public void runningBroadcast(AbstractBalanceServer balanceServer) throws BroadcastException {
         BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
         int shardingNum = configuration.getShardingNum();
-        this.balanceJob.job();
+        this.balanceJob.prepare(shardingNum);
+        this.coordinator.runningBroadcast(balanceServer);
     }
 
     @Override
@@ -64,4 +69,9 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         }
         return accept;
     }
+
+    public synchronized void fire(){
+        this.balanceServer.work(new RunningBroadcastTask(this.balanceServer));
+    }
+
 }

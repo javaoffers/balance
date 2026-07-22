@@ -15,7 +15,7 @@ import java.util.UUID;
 public class ZookeeperBalanceServerSample {
 
     public static void main(String[] args) throws InterruptedException {
-        for(int i=0; i<32; i++){
+        for(int i=0; i<3; i++){
             new Thread(()->{
                 CuratorFramework curatorFramework = getCuratorFramework();
                 curatorFramework.start();

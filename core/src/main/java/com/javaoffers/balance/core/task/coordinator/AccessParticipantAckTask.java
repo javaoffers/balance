@@ -59,7 +59,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                         return;
                     }
                 }
-                balanceServer.work(new RunningBroadcastTask(balanceServer));
+                balanceServer.work(new FinishBroadcastTask(balanceServer));
                 break;
 
             case RUNNING_DONE:

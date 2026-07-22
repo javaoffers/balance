@@ -17,16 +17,20 @@ public class JobManager {
     private AbstractBalanceServer abstractBalanceServer;
     private ExecutorService executorService;
     private BalanceJob balanceJob;
-    public JobManager(AbstractBalanceServer abstractBalanceServer){
+    private JobAdaptor jobAdaptor;
+    public JobManager(AbstractBalanceServer abstractBalanceServer,
+                      BalanceJob balanceJob, ExecutorService executorService){
         this.abstractBalanceServer = abstractBalanceServer;
-        this.executorService = Executors.newCachedThreadPool();
-        initJob();
-    }
-
-    private void initJob() {
-        BalanceServerConfiguration configuration = this.abstractBalanceServer.getBalanceServerConfiguration();
-        Coordinator coordinator = configuration.getCoordinator();
-        Participant participant = configuration.getParticipant();
+        this.balanceJob = balanceJob;
+        this.executorService = executorService;
+        this.jobAdaptor = new JobAdaptor(this.abstractBalanceServer, this.balanceJob);
 
     }
+
+    public JobManager(AbstractBalanceServer abstractBalanceServer,
+                      BalanceJob balanceJob){
+         this(abstractBalanceServer, balanceJob, Executors.newFixedThreadPool(1));
+    }
+
+
 }
