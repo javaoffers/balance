@@ -33,6 +33,9 @@ public class JobManager {
          this(abstractBalanceServer, balanceJob, Executors.newFixedThreadPool(1));
     }
 
+    public boolean balance(){
+
+    }
     /**
      * 一般是给调度器使用的
      * @return

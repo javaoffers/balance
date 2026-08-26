@@ -12,6 +12,8 @@ import java.util.HashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -27,6 +29,11 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     public static final String BALANCE_SERVER = "/balance-server/";
     public static final String COORDINATOR_S = "coordinator";
     public static final String PARTICIPANTS_S = "participants";
+
+    /**
+     * start balance server.
+     */
+    private AtomicInteger start = new AtomicInteger(0);
 
     /**
      * Configuration information.
@@ -94,7 +101,9 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * start balance server
      */
     public synchronized void start() {
-
+        if(!start.compareAndSet(0, 1)){
+            throw new IllegalStateException("balanceServerConfiguration already started");
+        }
         if (this.balanceServerConfiguration == null) {
             throw new IllegalStateException("balanceServerConfiguration is null");
         }
@@ -121,6 +130,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
         //Initiate final consistency checks
         doWork();
+        start.compareAndSet(1, 2);
     }
 
     /**

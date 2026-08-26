@@ -34,7 +34,7 @@ public class ZookeeperBalanceServerSample {
         Thread.currentThread().join();
     }
 
-    private static CuratorFramework getCuratorFramework() {
+    public static CuratorFramework getCuratorFramework() {
         ExponentialBackoffRetry retry = new ExponentialBackoffRetry(1000, 3);
         CuratorFramework client = CuratorFrameworkFactory.newClient("localhost:2181", retry);
         return client;
