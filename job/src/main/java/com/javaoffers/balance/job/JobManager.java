@@ -39,6 +39,9 @@ public abstract class JobManager extends AbstractScheduled {
          this(abstractBalanceServer, balanceJob, Executors.newFixedThreadPool(1));
     }
 
+    public boolean balance(){
+
+    }
     /**
      * 一般是给调度器使用的。表示可以启动服务一切消息准备就绪。准备
      * @return

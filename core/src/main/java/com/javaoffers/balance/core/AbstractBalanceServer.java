@@ -278,9 +278,9 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @return bool
      */
     public void updateCoordinator( String data) {
-         if(!updateCoordinator(this.coordinatorNameSpace, data)){
-             work(new ConsistencyCheckTask(this,"updateCoordinator failed"));
-         };
+        if(!updateCoordinator(this.coordinatorNameSpace, data)){
+            work(new ConsistencyCheckTask(this,"updateCoordinator failed"));
+        };
     }
 
     /**
