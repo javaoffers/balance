@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -86,6 +87,12 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      */
     private volatile ParticipantMetaInfo participantMetaInfo;
 
+    /**
+     * 统计超时次数
+     * TimeOutBroadcastCheckTask
+     */
+    private AtomicInteger timeOutCounter = new AtomicInteger(0);
+
     public AbstractBalanceServer(BalanceServerConfiguration balanceServerConfiguration) {
         this.balanceServerConfiguration = balanceServerConfiguration;
     }
@@ -128,10 +135,11 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @param balanceTask bt
      */
     public void work(BalanceTask balanceTask){
-        if(this.role != Role.COORDINATOR){
-            throw new RuntimeException(this.role.name() +" Execution is not allowed");
-        }
         workExecutor.submit(balanceTask);
+    }
+
+    public int addTimeOutCount(){
+        return timeOutCounter.incrementAndGet();
     }
 
     /**
@@ -140,9 +148,6 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @param waitSecond ws.
      */
     public void work(BalanceTask balanceTask, int waitSecond){
-        if(this.role != Role.COORDINATOR){
-            throw new RuntimeException(this.role.name() +" Execution is not allowed");
-        }
         workExecutor.schedule(balanceTask, waitSecond, TimeUnit.SECONDS);
     }
 

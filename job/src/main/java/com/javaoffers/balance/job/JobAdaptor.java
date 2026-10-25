@@ -14,11 +14,13 @@ import com.javaoffers.balance.spi.role.Role;
 
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.function.Consumer;
 
 /**
  * desc.
- *
+ * 既可以作为协调者，也可以作为参与者。但是二者只能为其一。作为一种代理。代替执行具体的逻辑
  * @author cao ming jie create by 2026/7/19
  */
 public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participant<BroadcastInfo> {
@@ -35,28 +37,24 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
 
     private String pid;
 
-    public JobAdaptor(AbstractBalanceServer balanceServer, BalanceJob balanceJob) {
+    private JobManager jobManager;
+
+    private volatile Future<?> submit;
+
+    public JobAdaptor(AbstractBalanceServer balanceServer, BalanceJob balanceJob, JobManager jobManager) {
         this.balanceServer = balanceServer;
         this.participant = balanceServer.getBalanceServerConfiguration().getParticipant();
         this.coordinator = balanceServer.getBalanceServerConfiguration().getCoordinator();
         this.balanceJob = balanceJob;
         this.cid = balanceServer.getBalanceServerConfiguration().getCoordinatorId();
         this.pid = balanceServer.getBalanceServerConfiguration().getParticipantId();
-        try {
-            Class<? extends BalanceServerConfiguration> configClazz = balanceServer.getBalanceServerConfiguration().getClass();
-            Field coordinatorField = configClazz.getDeclaredField("coordinator");
-            coordinatorField.setAccessible(true);
-            coordinatorField.set(balanceServer.getBalanceServerConfiguration(), this);
+        this.jobManager = jobManager;
+    }
 
-            Field participantField = configClazz.getDeclaredField("participant");
-            participantField.setAccessible(true);
-            participantField.set(balanceServer.getBalanceServerConfiguration(), this);
-
-        }catch (Exception e){
-            e.printStackTrace();
-            throw new RuntimeException(e);
-        }
-        this.balanceServer.start();
+    public void init() {
+        BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
+        configuration.setCoordinator( this);
+        configuration.setParticipant( this);
     }
 
     @Override
@@ -73,16 +71,36 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     public void runningBroadcast(AbstractBalanceServer balanceServer) throws BroadcastException {
         BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
         int shardingNum = configuration.getShardingNum();
+        if(shardingNum == -1){
+            shardingNum = balanceServer.getCoordinatorMetaInfo().getLastBroadcastPartitionIds().size();
+        }
         this.balanceJob.prepare(shardingNum);
         this.coordinator.runningBroadcast(balanceServer);
+        System.out.println("开始广播调度");
     }
 
     @Override
     public Command accept(BroadcastInfo broadcast) {
         Command accept = this.participant.accept(broadcast);
-        if(accept == Command.RUNNING_DONE){
-            List<Integer> list = broadcast.getData().get(this.pid);
-            this.balanceJob.job(list);
+        if(accept == Command.RUNNING_STARTED){
+            //开始执行任务
+            List<Integer> list = this.balanceServer.getParticipantMetaInfo().getShardingNums();
+            ExecutorService executorService = this.jobManager.getExecutorService();
+            this.submit = executorService.submit(() -> {
+                JobStatue job = null;
+                try {
+                    job = this.balanceJob.job(list);
+                }catch (Exception e){
+                    e.printStackTrace();
+                    job = JobStatue.ERROR;
+                }
+                this.balanceServer.work(new ParticipantJobStatueTask(this.balanceServer, job));
+            });
+        } else if (accept == Command.PENDING_DONE) {
+            if(this.submit != null && !this.submit.isDone()){
+                //任务没有执行完。但是收到协调者的停止命令。所以要给协调者同步正在执行中，请稍等.
+                return Command.WORKING;
+            }
         }
         return accept;
     }

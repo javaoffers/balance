@@ -21,5 +21,5 @@ public abstract class ParticipantTask extends BalanceTask {
         }
     }
 
-    abstract void work();
+    protected abstract void work();
 }

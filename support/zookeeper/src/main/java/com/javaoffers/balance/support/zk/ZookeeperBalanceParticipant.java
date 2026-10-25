@@ -16,7 +16,7 @@ public class ZookeeperBalanceParticipant extends BalanceParticipant {
                 command = Command.SHARDING_DONE;
                 break;
             case RUNNING:
-                command = Command.RUNNING_DONE;
+                command = Command.RUNNING_STARTED;
         }
         System.out.println("协调者接受命令："+broadcast.toString() + " 响应命令："+command);
         return command;

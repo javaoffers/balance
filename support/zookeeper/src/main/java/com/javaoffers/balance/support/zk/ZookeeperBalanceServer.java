@@ -35,7 +35,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                                   String id,
                                   BalanceCoordinator balanceCoordinator,
                                   BalanceParticipant balanceParticipant) {
-        super(new BalanceServerConfiguration(shardingNum, "ZookeeperBalanceServerSample",
+        super(new BalanceServerConfiguration(shardingNum, "" +
+                "ZookeeperBalanceServerSample",
                 "ZookeeperBalanceServerSample", id, id,
                 (CoordinatorListener) new CoordinatorListenerImpl(), (ParticipantListener) new ParticipantListenerImpl(), balanceCoordinator, balanceParticipant));
         this.curatorFramework = curatorFramework;

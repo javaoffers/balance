@@ -42,12 +42,12 @@ public class BalanceServerConfiguration {
     /**
      * coordinator.
      */
-    private BalanceCoordinator coordinator;
+    private Coordinator coordinator;
 
     /**
      * participant
      */
-    private BalanceParticipant participant;
+    private Participant participant;
 
     /**
      * shardingNum.
@@ -106,5 +106,13 @@ public class BalanceServerConfiguration {
 
     public int getShardingNum() {
         return shardingNum;
+    }
+
+    public void setCoordinator(Coordinator coordinator) {
+        this.coordinator = coordinator;
+    }
+
+    public void setParticipant(Participant participant) {
+        this.participant = participant;
     }
 }

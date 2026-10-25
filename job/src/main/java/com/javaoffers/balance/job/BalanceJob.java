@@ -19,5 +19,5 @@ public interface BalanceJob {
      * 开始调度作业.
      * @param shardingNum 当前的作业数
      */
-    public void job(List<Integer> shardingNum);
+    public JobStatue job(List<Integer> shardingNum);
 }

@@ -11,8 +11,11 @@ import com.javaoffers.balance.spi.exception.BroadcastException;
  */
 public class FinishBroadcastTask extends CoordinatorTask {
 
-    public FinishBroadcastTask(AbstractBalanceServer balanceServer) {
+    private Command finish;
+
+    public FinishBroadcastTask(AbstractBalanceServer balanceServer, Command finish) {
         super(balanceServer);
+        this.finish = finish;
     }
 
     @Override
@@ -20,7 +23,7 @@ public class FinishBroadcastTask extends CoordinatorTask {
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
             CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
-            coordinatorMetaInfo.setLastBroadcastCommand(Command.FINISH);
+            coordinatorMetaInfo.setLastBroadcastCommand(finish);
 
             //don't broadcast.
         }catch (BroadcastException e) {

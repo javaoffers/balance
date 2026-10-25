@@ -33,20 +33,36 @@ public enum Command {
     SHARDING_DONE(Role.PARTICIPANT),
 
     /**
+     * A round of broadcasting was completed.
+     * pending->sharding->finish.
+     */
+    FINISH_SHARDING(Role.COORDINATOR),
+
+    /**
      * Let participants start their assignments
      */
     RUNNING(Role.COORDINATOR),
 
     /**
-     * When participants receive RUNNING, it is sent to the coordinator RUNNING_DONE.
+     * When participants receive RUNNING, it is sent to the coordinator RUNNING_STARTED.
      */
-    RUNNING_DONE(Role.PARTICIPANT),
+    RUNNING_STARTED(Role.PARTICIPANT),
 
     /**
-     * A round of broadcasting was completed.
-     * pending->sharding->running->finish.
+     * 完成广播命令：running
      */
-    FINISH(Role.COORDINATOR),
+    FINISH_RUNNING_STARTED(Role.COORDINATOR),
+
+    /**
+     * 调度已经完成， 并通知协调者。这样协调者才能进行下一次调度的判断。
+     * 调度只能由协调者出发。因为调度前要做预处理。
+     */
+    RUNNING_WORK_DONE(Role.PARTICIPANT),
+
+    /**
+     * 完成工作整个流程
+     */
+    FINISH_RUNNING_WORK_DONE(Role.COORDINATOR),
 
     /**
      * The coordinator's serial number is lower than the participant's。
@@ -55,6 +71,16 @@ public enum Command {
      */
     LOW_SEQ(Role.PARTICIPANT),
 
+    /**
+     * 参与者忽略协调者发送的命令。表示参与者还在工作未完成。暂时不能处理协调者的命令。
+     * 比如： 协调者发送了pending。 但是参与者还在工作。暂时还不能处理pending
+     */
+    WORKING(Role.PARTICIPANT),
+
+    /**
+     * 跳过超市检查
+     */
+    SKIP_TIME_OUT_CHECK(Role.COORDINATOR),
     ;
     /**
      * who send the common.
@@ -77,7 +103,7 @@ public enum Command {
             case SHARDING:
                 return SHARDING_DONE;
             case RUNNING:
-                return RUNNING_DONE;
+                return RUNNING_STARTED;
             default:
                 throw  new UnsupportedOperationException();
         }

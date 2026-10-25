@@ -103,14 +103,17 @@ public class CoordinatorMetaInfo {
         return Collections.unmodifiableMap(onlineParticipantIds);
     }
 
+    //一致性检查的的时候会调用此方法. 重置在线参与者信息
     public void setOnlineParticipantIds(Map<String, Command> onlineParticipantIds) {
         this.onlineParticipantIds = onlineParticipantIds;
     }
 
+    //AccessParticipantAckTask 或 NewAddParticipantTask 会调用此方法.
     public void updateOnlineParticipantIds(String participantId, Command command){
         this.onlineParticipantIds.put(participantId, command);
     }
 
+    //ParticipantExitTask
     public void removeOnlineParticipantId(String participantId){
         this.onlineParticipantIds.remove(participantId);
     }

@@ -24,15 +24,18 @@ public class RunningBroadcastTask extends CoordinatorTask {
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
             CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
-            if(coordinatorMetaInfo.getLastBroadcastCommand() != Command.FINISH){
-                System.out.println("running error. the last command is not finish");
+            Command lastBroadcastCommand = coordinatorMetaInfo.getLastBroadcastCommand();
+            boolean canRun = (lastBroadcastCommand == Command.FINISH_SHARDING
+                    || lastBroadcastCommand == Command.FINISH_RUNNING_WORK_DONE);
+            if( !canRun ){
+                System.out.println("running error. the last command is not finish. lastBroadcastCommand:"+lastBroadcastCommand);
                 return;
             }
             BalanceServerConfiguration serverConfiguration = balanceServer.getBalanceServerConfiguration();
             Coordinator coordinator = serverConfiguration.getCoordinator();
             coordinator.runningBroadcast(balanceServer);
             balanceServer.work(new TimeOutBroadcastCheckTask(balanceServer,
-                            Command.RUNNING_DONE,
+                            Command.RUNNING_STARTED,
                             balanceServer.getSeq()),
                     TimeOutBroadcastCheckTask.WAITE_SECOND_30);
         }catch (BroadcastException e) {
