@@ -30,15 +30,17 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     private ArrayList<ACL> acls = new ArrayList<>();
 
-    public ZookeeperBalanceServer(CuratorFramework curatorFramework,
+    public ZookeeperBalanceServer(String balanceServiceName, CuratorFramework curatorFramework,
                                   int shardingNum,
                                   String id,
                                   BalanceCoordinator balanceCoordinator,
                                   BalanceParticipant balanceParticipant) {
-        super(new BalanceServerConfiguration(shardingNum, "" +
-                "ZookeeperBalanceServerSample",
-                "ZookeeperBalanceServerSample", id, id,
-                (CoordinatorListener) new CoordinatorListenerImpl(), (ParticipantListener) new ParticipantListenerImpl(), balanceCoordinator, balanceParticipant));
+        super(new BalanceServerConfiguration(shardingNum,
+                balanceServiceName,
+                balanceServiceName, id, id,
+                (CoordinatorListener) new CoordinatorListenerImpl(),
+                (ParticipantListener) new ParticipantListenerImpl(),
+                balanceCoordinator, balanceParticipant));
         this.curatorFramework = curatorFramework;
         if (this.curatorFramework.getState() != CuratorFrameworkState.STARTED) {
             throw new IllegalArgumentException("CuratorFrameworkState is not started");

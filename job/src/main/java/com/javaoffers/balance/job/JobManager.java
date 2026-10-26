@@ -16,7 +16,7 @@ import java.util.concurrent.Executors;
  *
  * @author cao ming jie create by 2026/7/19
  */
-public abstract class JobManager extends AbstractScheduled {
+public class JobManager extends AbstractScheduled {
     private AbstractBalanceServer balanceServer;
     private ExecutorService executorService;
     private BalanceJob balanceJob;
@@ -37,10 +37,6 @@ public abstract class JobManager extends AbstractScheduled {
     public JobManager(AbstractBalanceServer abstractBalanceServer,
                       BalanceJob balanceJob){
          this(abstractBalanceServer, balanceJob, Executors.newFixedThreadPool(1));
-    }
-
-    public boolean balance(){
-
     }
     /**
      * 一般是给调度器使用的。表示可以启动服务一切消息准备就绪。准备

@@ -22,7 +22,7 @@ public class ZookeeperBalanceServerSample {
                 String id = UUID.randomUUID().toString();
                 System.out.println("ID==>"+id);
                 ZookeeperBalanceServer zookeeperBalanceServer =
-                        new ZookeeperBalanceServer(curatorFramework,
+                        new ZookeeperBalanceServer("ZookeeperBalanceServerSample",curatorFramework,
                                 20, id, new ZookeeperBalanceCoordinator(),
                                 new ZookeeperBalanceParticipant());
                 zookeeperBalanceServer.start();

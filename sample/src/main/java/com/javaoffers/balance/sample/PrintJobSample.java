@@ -2,6 +2,7 @@ package com.javaoffers.balance.sample;
 
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.job.BalanceJob;
+import com.javaoffers.balance.job.JobStatue;
 
 import java.util.List;
 
@@ -17,7 +18,8 @@ public class PrintJobSample implements BalanceJob {
     }
 
     @Override
-    public void job(List<Integer> shardingNum) {
+    public JobStatue job(List<Integer> shardingNum) {
         System.out.println("分片ID为："+GsonUtils.gson.toJson(shardingNum));
+        return JobStatue.DONE;
     }
 }

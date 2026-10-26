@@ -19,7 +19,7 @@ public class ZookeeperBalanceJobSample {
             CuratorFramework curatorFramework = ZookeeperBalanceServerSample.getCuratorFramework();
             String id = UUID.randomUUID().toString();
             ZookeeperBalanceServer zookeeperBalanceServer =
-                    new ZookeeperBalanceServer(curatorFramework,
+                    new ZookeeperBalanceServer("ZookeeperBalanceJobSample", curatorFramework,
                             20, id, new ZookeeperBalanceCoordinator(),
                             new ZookeeperBalanceParticipant());
 
