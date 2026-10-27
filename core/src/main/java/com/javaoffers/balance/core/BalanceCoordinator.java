@@ -81,6 +81,11 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         balanceServer.updateCoordinator(consumer.apply(broadcastInfo).toString());
     }
 
+    @Override
+    public void finishRunning(AbstractBalanceServer balanceServer) {
+
+    }
+
     //设置BroadcastInfoConsumer
     public void setBroadcastInfoConsumer(Function<BroadcastInfo,BroadcastInfo> consumer) {
         this.consumer = consumer;

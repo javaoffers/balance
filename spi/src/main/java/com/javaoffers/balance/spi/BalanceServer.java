@@ -95,4 +95,9 @@ public interface BalanceServer<T> {
      */
     void listenerCoordinator(CoordinatorListener<?> coordinatorListener);
 
+    /**
+     * when reset server
+     */
+    void cleanAllListener();
+
 }

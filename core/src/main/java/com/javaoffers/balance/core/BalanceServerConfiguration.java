@@ -55,6 +55,11 @@ public class BalanceServerConfiguration {
      */
     private int shardingNum;
 
+    /**
+     * BalanceMetaInfo
+     */
+    private BalanceMetaInfo balanceMetaInfo ;
+
     //BalanceServerConfiguration
     public BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,
                                       String coordinatorId, String participantId,
@@ -70,6 +75,46 @@ public class BalanceServerConfiguration {
         this.participantListener = participantListener;
         this.coordinator = coordinator;
         this.participant = participant;
+        this.balanceMetaInfo = new BalanceMetaInfo();
+        this.balanceMetaInfo.setBalanceName(this.balanceName);
+    }
+
+    public BalanceServerConfiguration(int shardingNum, String balanceId,
+                                      String coordinatorId, String participantId,
+                                      CoordinatorListener<CoordinatorMetaInfo> coordinatorListener,
+                                      ParticipantListener<ParticipantMetaInfo> participantListener,
+                                      BalanceCoordinator coordinator, BalanceParticipant participant) {
+        this(shardingNum,balanceId,balanceId,coordinatorId,participantId,coordinatorListener,
+                participantListener,coordinator,participant);
+    }
+
+    public BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,
+                                      BalanceMetaInfo balanceMetaInfo,
+                                      String coordinatorId, String participantId,
+                                      CoordinatorListener<CoordinatorMetaInfo> coordinatorListener,
+                                      ParticipantListener<ParticipantMetaInfo> participantListener,
+                                      BalanceCoordinator coordinator, BalanceParticipant participant) {
+        this.shardingNum = shardingNum;
+        this.balanceId = balanceId;
+        this.balanceName = balanceName;
+        this.coordinatorId = coordinatorId;
+        this.participantId = participantId;
+        this.coordinatorListener = coordinatorListener;
+        this.participantListener = participantListener;
+        this.coordinator = coordinator;
+        this.participant = participant;
+        this.balanceMetaInfo = balanceMetaInfo;
+        this.balanceMetaInfo.setBalanceName(this.balanceName);
+    }
+
+    public BalanceServerConfiguration(int shardingNum, String balanceId,
+                                      BalanceMetaInfo balanceMetaInfo,
+                                      String coordinatorId, String participantId,
+                                      CoordinatorListener<CoordinatorMetaInfo> coordinatorListener,
+                                      ParticipantListener<ParticipantMetaInfo> participantListener,
+                                      BalanceCoordinator coordinator, BalanceParticipant participant) {
+        this(shardingNum, balanceId, balanceId, balanceMetaInfo, coordinatorId,participantId,
+                coordinatorListener,participantListener,coordinator,participant);
     }
 
     public String getBalanceId() {
@@ -114,5 +159,13 @@ public class BalanceServerConfiguration {
 
     public void setParticipant(Participant participant) {
         this.participant = participant;
+    }
+
+    public BalanceMetaInfo getBalanceMetaInfo() {
+        return balanceMetaInfo;
+    }
+
+    public void setBalanceMetaInfo(BalanceMetaInfo balanceMetaInfo) {
+        this.balanceMetaInfo = balanceMetaInfo;
     }
 }

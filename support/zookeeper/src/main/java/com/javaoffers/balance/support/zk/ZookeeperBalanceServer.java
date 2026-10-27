@@ -30,6 +30,10 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     private ArrayList<ACL> acls = new ArrayList<>();
 
+    private volatile PathChildrenCache listenParticipants;
+
+    private volatile NodeCache nodeCache;
+
     public ZookeeperBalanceServer(String balanceServiceName, CuratorFramework curatorFramework,
                                   int shardingNum,
                                   String id,
@@ -272,8 +276,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     public void listenerParticipant(ParticipantListener<?> participantListener) {
         final ParticipantListener<ParticipantAckInfo> participantListenerF = (ParticipantListener<ParticipantAckInfo>) participantListener;
         try {
-            PathChildrenCache cache = new PathChildrenCache(curatorFramework, this.getParticipantNameSpace(), true);
-            cache.getListenable().addListener((cf, event) -> {
+            listenParticipants = new PathChildrenCache(curatorFramework, this.getParticipantNameSpace(), true);
+            listenParticipants.getListenable().addListener((cf, event) -> {
                 ChildData data = event.getData();
                 byte[] bytes = data.getData();
                 ParticipantAckInfo participantAckInfo = GsonUtils.gson.fromJson(new String(bytes), ParticipantAckInfo.class);
@@ -292,15 +296,17 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                         break;
                 }
             });
-            cache.start();
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                try {
-                    cache.close();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            }));
+            listenParticipants.start();
+            Runtime.getRuntime().addShutdownHook(new Thread(this::close));
         } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void close(){
+        try {
+            listenParticipants.close();
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -308,7 +314,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     @Override
     public void listenerCoordinator(CoordinatorListener<?> coordinatorListener) {
         final CoordinatorListenerImpl cl = (CoordinatorListenerImpl) coordinatorListener;
-        NodeCache nodeCache = new NodeCache(curatorFramework, this.getCoordinatorNameSpace(), false);
+        nodeCache = new NodeCache(curatorFramework, this.getCoordinatorNameSpace(), false);
         nodeCache.getListenable().addListener(() -> {
             ChildData data = nodeCache.getCurrentData();
             if (data != null) {
@@ -326,15 +332,27 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         });
         try {
             nodeCache.start(false);
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                try {
-                    nodeCache.close();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            }));
+            Runtime.getRuntime().addShutdownHook(new Thread(this::close));
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void cleanAllListener() {
+        try {
+            if(this.listenParticipants != null ){
+                this.listenParticipants.close();
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        try {
+            if(this.nodeCache != null){
+                this.nodeCache.close();
+            }
+        }catch (Exception e){
+            e.printStackTrace();
         }
     }
 

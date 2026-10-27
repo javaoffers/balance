@@ -29,6 +29,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     public static final String COORDINATOR_S = "coordinator";
     public static final String PARTICIPANTS_S = "participants";
 
+
     /**
      * Configuration information.
      */
@@ -346,6 +347,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     public void cleanParticipant() {
         this.participantMetaInfo = null;
         this.deleteParticipant(this.participantId);
+        this.cleanAllListener();
     }
 
     /**
@@ -353,6 +355,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      */
     public void cleanCoordinator(){
         this.coordinatorMetaInfo = null;
+        this.cleanAllListener();
     }
 
     public String getParticipantId() {
