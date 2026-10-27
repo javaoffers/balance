@@ -22,4 +22,9 @@ public class PrintJobSample implements BalanceJob {
         System.out.println("分片ID为："+GsonUtils.gson.toJson(shardingNum));
         return JobStatue.DONE;
     }
+
+    @Override
+    public void done() {
+
+    }
 }

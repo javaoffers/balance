@@ -1,5 +1,6 @@
 package com.javaoffers.balance.core;
 
+import com.google.gson.Gson;
 import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
@@ -108,7 +109,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         }
 
         //Initialize the balanceID namespace
-        createBalance(this.balanceServerConfiguration.getBalanceId(), balanceServerConfiguration.getBalanceName());
+        createBalance(this.balanceServerConfiguration.getBalanceId(), GsonUtils.toJson(balanceServerConfiguration.getBalanceMetaInfo()));
 
         //Start trying to join the cluster as coordinator
         boolean coordinator = tryAsCoordinator();
@@ -383,6 +384,13 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @param data data
      */
     public abstract void createBalanceNameSpace(String balanceId, String data);
+
+    /**
+     * update /balance-server/balanceId-xx/
+     * @param balanceId balanceId-xx
+     * @param data data
+     */
+    public abstract void casUpdateBalanceNameSpace(String balanceId, String data);
 
     /**
      * create /balance-server/balanceId-xx/participants

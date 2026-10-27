@@ -1,5 +1,6 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
 import com.javaoffers.balance.spi.role.Coordinator;
@@ -83,7 +84,8 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
 
     @Override
     public void finishRunning(AbstractBalanceServer balanceServer) {
-
+        BalanceMetaInfo balanceMetaInfo = balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
+        balanceServer.casUpdateBalanceNameSpace(balanceServer.getBalanceNameSpace(), GsonUtils.toJson(balanceMetaInfo));
     }
 
     //设置BroadcastInfoConsumer

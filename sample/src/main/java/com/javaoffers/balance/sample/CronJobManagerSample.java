@@ -65,6 +65,11 @@ public class CronJobManagerSample {
             System.out.println("BalanceJobImpl:执行job "+GsonUtils.toJson(shardingNum)  +" : "+ new Date());
             return JobStatue.DONE;
         }
+
+        @Override
+        public void done() {
+            System.out.println("BalanceJobImpl:执行done "+" : "+ new Date());
+        }
     }
 
     public static class BalanceJobImpl2 implements BalanceJob {
@@ -90,6 +95,11 @@ public class CronJobManagerSample {
                 throw new RuntimeException(e);
             }
             return JobStatue.DONE;
+        }
+
+        @Override
+        public void done() {
+            System.out.println("BalanceJobImpl2:执行done " + " : "+ new Date() );
         }
 
 

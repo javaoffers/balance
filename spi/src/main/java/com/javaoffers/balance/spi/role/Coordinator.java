@@ -29,7 +29,7 @@ public interface Coordinator<S extends BalanceServer<?>> {
      void runningBroadcast(S balanceServer) throws BroadcastException;
 
     /**
-     * finish running work done.
+     * finish running work done. don't broadcast
      */
     void finishRunning(S balanceServer);
 

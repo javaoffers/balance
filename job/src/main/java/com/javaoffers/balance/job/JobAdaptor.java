@@ -1,6 +1,7 @@
 package com.javaoffers.balance.job;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
+import com.javaoffers.balance.core.BalanceMetaInfo;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
 import com.javaoffers.balance.core.BroadcastInfo;
 import com.javaoffers.balance.core.task.coordinator.RunningBroadcastTask;
@@ -13,6 +14,8 @@ import com.javaoffers.balance.spi.role.Participant;
 import com.javaoffers.balance.spi.role.Role;
 
 import java.lang.reflect.Field;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -77,6 +80,20 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         this.balanceJob.prepare(shardingNum);
         this.coordinator.runningBroadcast(balanceServer);
         System.out.println("开始广播调度");
+    }
+
+    @Override
+    public void finishRunning(AbstractBalanceServer balanceServer) {
+        JobBalanceMetaInfo balanceMetaInfo = (JobBalanceMetaInfo)balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
+        balanceMetaInfo.setLastDoneDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        try {
+            this.balanceJob.done();
+            balanceMetaInfo.setSuccess(true);
+        }catch (Exception e){
+            e.printStackTrace();
+            balanceMetaInfo.setSuccess(false);
+        }
+        this.coordinator.finishRunning(balanceServer);
     }
 
     @Override

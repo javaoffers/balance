@@ -1,6 +1,7 @@
 package com.javaoffers.balance.support.zk;
 
 import com.javaoffers.balance.core.*;
+import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.listener.CoordinatorListener;
 import com.javaoffers.balance.spi.listener.ParticipantListener;
@@ -103,6 +104,23 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         } catch (KeeperException.NodeExistsException existsException) {
 
         } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void casUpdateBalanceNameSpace(String balanceId, String data) {
+        try {
+            Stat stat = new Stat();
+            this.curatorFramework.getData().storingStatIn(stat).forPath(balanceId);
+            int currentVersion = stat.getVersion();
+            curatorFramework.setData()
+                    .withVersion(currentVersion)
+                    .forPath(balanceId, data.getBytes());
+        } catch (Exception e) {
+            if(e instanceof KeeperException.BadVersionException) {
+                //ignore
+            }
             throw new RuntimeException(e);
         }
     }

@@ -20,4 +20,9 @@ public interface BalanceJob {
      * @param shardingNum 当前的作业数
      */
     public JobStatue job(List<Integer> shardingNum);
+
+    /**
+     * 作业调度完成. 只有master job 才会被调用
+     */
+    public void done();
 }

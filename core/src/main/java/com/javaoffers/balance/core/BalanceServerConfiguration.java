@@ -58,7 +58,7 @@ public class BalanceServerConfiguration {
     /**
      * BalanceMetaInfo
      */
-    private BalanceMetaInfo balanceMetaInfo ;
+    private volatile BalanceMetaInfo balanceMetaInfo ;
 
     //BalanceServerConfiguration
     public BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,

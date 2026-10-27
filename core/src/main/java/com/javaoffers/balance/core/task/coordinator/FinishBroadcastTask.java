@@ -24,7 +24,7 @@ public class FinishBroadcastTask extends CoordinatorTask {
         try {
             CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
             coordinatorMetaInfo.setLastBroadcastCommand(finish);
-            balanceServer.getBalanceServerConfiguration().getCoordinator().runningBroadcast();
+            balanceServer.getBalanceServerConfiguration().getCoordinator().finishRunning(balanceServer);
             //don't broadcast.
         }catch (BroadcastException e) {
            e.printStackTrace();
