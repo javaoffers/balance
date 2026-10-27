@@ -52,11 +52,17 @@ public class CronJobManagerSample {
         @Override
         public void prepare(int shardingCount) {
             System.out.println("BalanceJobImpl:执行 prepare ----->" + shardingCount +" : "+ new Date());
+            try {
+                //模拟业务耗时
+                Thread.sleep(15000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         }
 
         @Override
         public JobStatue job(List<Integer> shardingNum) {
-            System.out.println("BalanceJobImpl:执行job "+GsonUtils.toJson(shardingNum));
+            System.out.println("BalanceJobImpl:执行job "+GsonUtils.toJson(shardingNum)  +" : "+ new Date());
             return JobStatue.DONE;
         }
     }
@@ -65,12 +71,24 @@ public class CronJobManagerSample {
 
         @Override
         public void prepare(int shardingCount) {
-            System.out.println("BalanceJobImpl2:执行 prepare ----->" + shardingCount);
+            System.out.println("BalanceJobImpl2:执行 prepare ----->" + shardingCount  +" : "+ new Date());
+            try {
+                //模拟业务耗时
+                Thread.sleep(15000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         }
 
         @Override
         public JobStatue job(List<Integer> shardingNum) {
-            System.out.println("BalanceJobImpl2:执行job "+GsonUtils.toJson(shardingNum));
+            System.out.println("BalanceJobImpl2:执行job "+GsonUtils.toJson(shardingNum)  +" : "+ new Date() );
+            try {
+                //模拟业务耗时. 跳过下次执行.
+                Thread.sleep(66000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
             return JobStatue.DONE;
         }
     }
