@@ -315,16 +315,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 }
             });
             listenParticipants.start();
-            Runtime.getRuntime().addShutdownHook(new Thread(this::close));
+            Runtime.getRuntime().addShutdownHook(new Thread(this::cleanAllListener));
         } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public void close(){
-        try {
-            listenParticipants.close();
-        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -350,7 +342,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         });
         try {
             nodeCache.start(false);
-            Runtime.getRuntime().addShutdownHook(new Thread(this::close));
+            Runtime.getRuntime().addShutdownHook(new Thread(this::cleanAllListener));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -358,20 +350,21 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     @Override
     public void cleanAllListener() {
-        try {
-            if(this.listenParticipants != null ){
-                this.listenParticipants.close();
-            }
-        }catch (Exception e){
-            e.printStackTrace();
-        }
-        try {
-            if(this.nodeCache != null){
-                this.nodeCache.close();
-            }
-        }catch (Exception e){
-            e.printStackTrace();
-        }
+        System.out.println("========>cleanAllListener" + this.getBalanceServerConfiguration().getBalanceName());
+//        try {
+//            if(this.listenParticipants != null ){
+//                this.listenParticipants.close();
+//            }
+//        }catch (Exception e){
+//            e.printStackTrace();
+//        }
+//        try {
+//            if(this.nodeCache != null){
+//                this.nodeCache.close();
+//            }
+//        }catch (Exception e){
+//            e.printStackTrace();
+//        }
     }
 
     public boolean checkExists(String pathId) throws Exception {

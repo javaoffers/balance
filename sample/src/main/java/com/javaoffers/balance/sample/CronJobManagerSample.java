@@ -38,7 +38,7 @@ public class CronJobManagerSample {
 
 
         CronJobSchedule cronJobSchedule = new CronJobSchedule();
-        cronJobSchedule.addCronJobManager(cronJobManager);
+//        cronJobSchedule.addCronJobManager(cronJobManager);
         cronJobSchedule.addCronJobManager(cronJobManager2);
         cronJobSchedule.start();
 
