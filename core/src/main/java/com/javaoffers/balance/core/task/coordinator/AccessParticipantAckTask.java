@@ -4,10 +4,12 @@ import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.CoordinatorMetaInfo;
 import com.javaoffers.balance.core.ParticipantAckInfo;
 import com.javaoffers.balance.core.task.BalanceTask;
+import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashSet;
 import java.util.Map;
 
 /**
@@ -28,7 +30,9 @@ public class AccessParticipantAckTask extends CoordinatorTask {
 
     @Override
     public void work() {
-        System.out.println("开始 协调者ack : "+ getBalanceServer().getBalanceServerConfiguration().getCoordinatorId());
+        String coordinatorId = getBalanceServer().getBalanceServerConfiguration().getCoordinatorId();
+        System.out.println("AccessParticipantAckTask: 协调者"+coordinatorId+"接收参与者的ack : "
+                + this.participantAckInfo.getParticipantId() +" ack command" + this.participantAckInfo.getCommand());
 
         AbstractBalanceServer balanceServer = getBalanceServer();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
@@ -41,7 +45,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
         coordinatorMetaInfo.updateOnlineParticipantIds(this.participantAckInfo.getParticipantId(), command);
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
-        ;
+        System.out.println("AccessParticipantAckTask: lastPartitionsDesignation : "+ GsonUtils.toJson(new HashSet<>(lastPartitionsDesignation.values())));
         switch (command){
             case NODE:
                 log.warn("一般只有在创建的时候才为NODE");

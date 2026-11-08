@@ -351,20 +351,20 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     @Override
     public void cleanAllListener() {
         System.out.println("========>cleanAllListener" + this.getBalanceServerConfiguration().getBalanceName());
-//        try {
-//            if(this.listenParticipants != null ){
-//                this.listenParticipants.close();
-//            }
-//        }catch (Exception e){
-//            e.printStackTrace();
-//        }
-//        try {
-//            if(this.nodeCache != null){
-//                this.nodeCache.close();
-//            }
-//        }catch (Exception e){
-//            e.printStackTrace();
-//        }
+        try {
+            if(this.listenParticipants != null ){
+                this.listenParticipants.close();
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        try {
+            if(this.nodeCache != null){
+                this.nodeCache.close();
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
     }
 
     public boolean checkExists(String pathId) throws Exception {

@@ -20,7 +20,7 @@ public class RunningBroadcastTask extends CoordinatorTask {
 
     @Override
     public void work() {
-        System.out.println("开始running : "+ getBalanceServer().getBalanceServerConfiguration().getCoordinatorId());
+        System.out.println("开始running broadcast : "+ getBalanceServer().getBalanceServerConfiguration().getCoordinatorId());
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
             CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
@@ -28,7 +28,7 @@ public class RunningBroadcastTask extends CoordinatorTask {
             boolean canRun = (lastBroadcastCommand == Command.FINISH_SHARDING
                     || lastBroadcastCommand == Command.FINISH_RUNNING_WORK_DONE);
             if( !canRun ){
-                System.out.println("running error. the last command is not finish. lastBroadcastCommand:"+lastBroadcastCommand);
+                System.out.println("running broadcast skip. the last command is not finish. lastBroadcastCommand:"+lastBroadcastCommand);
                 return;
             }
             BalanceServerConfiguration serverConfiguration = balanceServer.getBalanceServerConfiguration();

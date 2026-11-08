@@ -52,9 +52,9 @@ public class TimeOutBroadcastCheckTask extends CoordinatorTask {
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Command lastBroadcastCommand = coordinatorMetaInfo.getLastBroadcastCommand();
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
-        System.out.println("TimeOutBroadcastCheckTask : run"
-                + this.seq+":"+ balanceServer.getSeq()+":"
-                +lastBroadcastCommand+ GsonUtils.gson.toJson(onlineParticipantIds));
+        System.out.println("TimeOutBroadcastCheckTask : run old"
+                + this.seq+": new "+ balanceServer.getSeq()+", lastBroadcastCommand :"
+                +lastBroadcastCommand+ ", onlineParticipantIds : "+ GsonUtils.gson.toJson(onlineParticipantIds));
         if(this.seq != balanceServer.getSeq()
                 || lastBroadcastCommand == Command.FINISH_SHARDING
                 || lastBroadcastCommand == Command.FINISH_RUNNING_STARTED

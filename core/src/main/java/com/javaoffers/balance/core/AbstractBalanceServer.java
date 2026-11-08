@@ -126,6 +126,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
             cleanCoordinator();
             //start trying to join the cluster as participant
             tryAsParticipant();
+            //listen Coordinator
+            listenerCoordinator(this.balanceServerConfiguration.getCoordinatorListener());
         }
 
         //Initiate final consistency checks
@@ -154,7 +156,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     }
 
     private void doWork() {
-        if(workExecutor != null && !workExecutor.isShutdown()){
+        while (workExecutor != null && !workExecutor.isShutdown()){
             workExecutor.shutdownNow();
         }
         workExecutor = Executors.newScheduledThreadPool(1);
@@ -179,8 +181,6 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         //create Participant
         createParticipant(this.participantId, participantMetaInfo.toString());
 
-        //listen Coordinator
-        listenerCoordinator(this.balanceServerConfiguration.getCoordinatorListener());
     }
 
     private  boolean checkIsParticipant(){

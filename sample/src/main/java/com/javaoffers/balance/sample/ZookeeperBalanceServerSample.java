@@ -29,7 +29,7 @@ public class ZookeeperBalanceServerSample {
             }).start();
         }
 
-        System.out.printf("========》started");
+        System.out.println("========》started");
 
         Thread.currentThread().join();
     }

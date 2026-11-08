@@ -42,7 +42,7 @@ public class CronJobManagerSample {
         cronJobSchedule.addCronJobManager(cronJobManager2);
         cronJobSchedule.start();
 
-        System.out.printf("========》started");
+        System.out.println("========》started");
 
         Thread.currentThread().join();
     }
