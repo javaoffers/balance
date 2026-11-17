@@ -31,7 +31,7 @@ public class CronJobManagerSample {
 
         ZookeeperBalanceServer zookeeperBalanceServer2 =
                 new ZookeeperBalanceServer("BalanceJobImpl2", curatorFramework,
-                        20, id, new ZookeeperBalanceCoordinator(),
+                        -2, id, new ZookeeperBalanceCoordinator(),
                         new ZookeeperBalanceParticipant());
 
         CronJobManager cronJobManager2 = new CronJobManager(zookeeperBalanceServer2, new BalanceJobImpl2(), "5 0/1 * * * ?");

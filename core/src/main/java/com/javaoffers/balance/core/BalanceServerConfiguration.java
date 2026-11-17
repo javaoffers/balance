@@ -55,6 +55,8 @@ public class BalanceServerConfiguration {
      */
     private int shardingNum;
 
+
+
     /**
      * BalanceMetaInfo
      */

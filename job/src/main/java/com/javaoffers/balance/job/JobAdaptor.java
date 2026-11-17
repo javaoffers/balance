@@ -74,8 +74,8 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     public void runningBroadcast(AbstractBalanceServer balanceServer) throws BroadcastException {
         BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
         int shardingNum = configuration.getShardingNum();
-        if(shardingNum == -1){
-            shardingNum = balanceServer.getCoordinatorMetaInfo().getLastBroadcastPartitionIds().size();
+        if(shardingNum < 0){
+            shardingNum = balanceServer.getCoordinatorMetaInfo().getLastBroadcastPartitionIds().size() * shardingNum * -1;
         }
         this.balanceJob.prepare(shardingNum);
         this.coordinator.runningBroadcast(balanceServer);

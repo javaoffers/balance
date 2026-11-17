@@ -31,7 +31,7 @@ public class DecideTask extends CoordinatorTask {
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
         int shardingNum = balanceServer.getBalanceServerConfiguration().getShardingNum();
-        if(shardingNum == -1){
+        if(shardingNum < 0 ){
             balanceServer.work(new PendingBroadcastTask(balanceServer,"DecideTask-1"));
             return;
         }

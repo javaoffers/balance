@@ -149,7 +149,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
             String s = this.curatorFramework.create().creatingParentsIfNeeded().withMode(CreateMode.EPHEMERAL)
                     .withACL(this.acls).forPath(coordinatorNameSpace, data.getBytes());
-            System.out.println("=====>" + s);
+            System.out.println("createCoordinator : " + s);
             return true;
         } catch (KeeperException.NodeExistsException existsException) {
             return false;

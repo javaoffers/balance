@@ -17,6 +17,10 @@ public class CronJobSchedule {
      */
     final static Map<String, CronJobManager> cronJobManager = new HashMap<>();
 
+    Scheduler scheduler =new StdSchedulerFactory().getScheduler();
+
+    public CronJobSchedule() throws SchedulerException {}
+
     /**
      * 添加job
      * @param cjm
@@ -30,7 +34,6 @@ public class CronJobSchedule {
      * @throws Exception
      */
     public void start() throws Exception {
-        Scheduler scheduler = new StdSchedulerFactory().getScheduler();
         scheduler.clear();
         cronJobManager.forEach((jobKey, jobManager) -> {
             try {
@@ -55,6 +58,31 @@ public class CronJobSchedule {
         });
         scheduler.start();
     }
+
+    /**
+     * 重置调度器
+     * @param balanceJob
+     * @param exp
+     * @throws Exception
+     */
+    public void reset(BalanceJob balanceJob, String exp) throws Exception {
+        String name = balanceJob.getClass().getName();
+        JobKey jobKey = JobKey.jobKey(name, name);
+
+        // 1. 暂停任务
+        scheduler.pauseJob(jobKey);
+
+        // 2. 构建新的 Trigger（例如修改 Cron 表达式）
+        CronTrigger newTrigger = TriggerBuilder.newTrigger()
+                .withIdentity(name, name)
+                .withSchedule(CronScheduleBuilder.cronSchedule(exp))
+                .build();
+
+        // 3. 执行替换
+        scheduler.rescheduleJob(TriggerKey.triggerKey(name, name), newTrigger);
+    }
+
+
 
     public static class JOB implements Job {
 
