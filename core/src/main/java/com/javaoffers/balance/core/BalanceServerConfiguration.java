@@ -55,19 +55,22 @@ public class BalanceServerConfiguration {
      */
     private int shardingNum;
 
-
-
     /**
      * BalanceMetaInfo
      */
     private volatile BalanceMetaInfo balanceMetaInfo ;
 
+    /**
+     * 10 * 30s for WaitWorkDoneTask
+     */
+    private int waitDoneCount ;
+
     //BalanceServerConfiguration
-    public BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,
+    public  BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,
                                       String coordinatorId, String participantId,
                                       CoordinatorListener<CoordinatorMetaInfo> coordinatorListener,
                                       ParticipantListener<ParticipantMetaInfo> participantListener,
-                                      BalanceCoordinator coordinator, BalanceParticipant participant) {
+                                      BalanceCoordinator coordinator, BalanceParticipant participant, int waitDoneCount) {
         this.shardingNum = shardingNum;
         this.balanceId = balanceId;
         this.balanceName = balanceName;
@@ -79,6 +82,7 @@ public class BalanceServerConfiguration {
         this.participant = participant;
         this.balanceMetaInfo = new BalanceMetaInfo();
         this.balanceMetaInfo.setBalanceName(this.balanceName);
+        this.waitDoneCount = waitDoneCount;
     }
 
     public BalanceServerConfiguration(int shardingNum, String balanceId,
@@ -87,7 +91,7 @@ public class BalanceServerConfiguration {
                                       ParticipantListener<ParticipantMetaInfo> participantListener,
                                       BalanceCoordinator coordinator, BalanceParticipant participant) {
         this(shardingNum,balanceId,balanceId,coordinatorId,participantId,coordinatorListener,
-                participantListener,coordinator,participant);
+                participantListener,coordinator,participant, 10);
     }
 
     public BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,
@@ -95,7 +99,7 @@ public class BalanceServerConfiguration {
                                       String coordinatorId, String participantId,
                                       CoordinatorListener<CoordinatorMetaInfo> coordinatorListener,
                                       ParticipantListener<ParticipantMetaInfo> participantListener,
-                                      BalanceCoordinator coordinator, BalanceParticipant participant) {
+                                      BalanceCoordinator coordinator, BalanceParticipant participant, int waitDoneCount) {
         this.shardingNum = shardingNum;
         this.balanceId = balanceId;
         this.balanceName = balanceName;
@@ -107,6 +111,7 @@ public class BalanceServerConfiguration {
         this.participant = participant;
         this.balanceMetaInfo = balanceMetaInfo;
         this.balanceMetaInfo.setBalanceName(this.balanceName);
+        this.waitDoneCount = waitDoneCount;
     }
 
     public BalanceServerConfiguration(int shardingNum, String balanceId,
@@ -116,7 +121,7 @@ public class BalanceServerConfiguration {
                                       ParticipantListener<ParticipantMetaInfo> participantListener,
                                       BalanceCoordinator coordinator, BalanceParticipant participant) {
         this(shardingNum, balanceId, balanceId, balanceMetaInfo, coordinatorId,participantId,
-                coordinatorListener,participantListener,coordinator,participant);
+                coordinatorListener,participantListener,coordinator,participant, 10);
     }
 
     public String getBalanceId() {
@@ -169,5 +174,9 @@ public class BalanceServerConfiguration {
 
     public void setBalanceMetaInfo(BalanceMetaInfo balanceMetaInfo) {
         this.balanceMetaInfo = balanceMetaInfo;
+    }
+
+    public int getWaitDoneCount() {
+        return waitDoneCount;
     }
 }

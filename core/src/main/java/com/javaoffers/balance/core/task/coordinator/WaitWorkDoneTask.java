@@ -18,6 +18,7 @@ import java.util.Map;
 public class WaitWorkDoneTask extends CoordinatorTask{
 
     private volatile int checkCount = 0;
+
     public WaitWorkDoneTask(AbstractBalanceServer balanceServer) {
         super(balanceServer);
     }
@@ -29,7 +30,8 @@ public class WaitWorkDoneTask extends CoordinatorTask{
 
     @Override
     void work() {
-        System.out.println("开始WaitWorkDone : "+ getBalanceServer().getBalanceServerConfiguration().getCoordinatorId());
+        BalanceServerConfiguration configuration = getBalanceServer().getBalanceServerConfiguration();
+        System.out.println("开始WaitWorkDone : "+ configuration.getCoordinatorId());
 
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
@@ -37,7 +39,7 @@ public class WaitWorkDoneTask extends CoordinatorTask{
             Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
             Collection<Command> values = onlineParticipantIds.values();
             for(Command cmd : values) {
-                if(cmd == Command.WORKING){
+                if(cmd == Command.WORKING && this.checkCount <= configuration.getWaitDoneCount()){
                     this.checkCount++;
                     balanceServer.work(this, TimeOutBroadcastCheckTask.WAITE_SECOND_30);
                     return;

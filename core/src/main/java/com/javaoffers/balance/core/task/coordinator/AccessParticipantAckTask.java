@@ -49,6 +49,9 @@ public class AccessParticipantAckTask extends CoordinatorTask {
         switch (command){
             case NODE:
                 log.warn("一般只有在创建的时候才为NODE");
+            case LOW_SEQ:
+                break;
+
             case PENDING_DONE:
                 for(String parcId : lastPartitionsDesignation.values()){
                     if(onlineParticipantIds.get(parcId) != Command.PENDING_DONE){
@@ -56,13 +59,6 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                     }
                 }
                 balanceServer.work(new ShardingBroadcastTask(balanceServer));
-                break;
-
-            case WORKING:
-                //进入WORKING 状态的只能是从PENDING-WORKING.
-                //协调者希望所有参与者进入pending。参与者首先会取消下次调度。然后判断当前状态为
-                balanceServer.work(new FinishBroadcastTask(balanceServer, Command.SKIP_TIME_OUT_CHECK));
-                balanceServer.work(new WaitWorkDoneTask(balanceServer), TimeOutBroadcastCheckTask.WAITE_SECOND_30);
                 break;
 
             case SHARDING_DONE:
@@ -83,7 +79,11 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                 balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FINISH_RUNNING_STARTED));
                 break;
 
-            case LOW_SEQ:
+            case WORKING:
+                //进入WORKING 状态的只能是从PENDING-WORKING.
+                //协调者希望所有参与者进入pending。参与者首先会取消下次调度。然后判断当前状态为
+                balanceServer.work(new FinishBroadcastTask(balanceServer, Command.SKIP_TIME_OUT_CHECK));
+                balanceServer.work(new WaitWorkDoneTask(balanceServer), TimeOutBroadcastCheckTask.WAITE_SECOND_30);
                 break;
 
             case RUNNING_WORK_DONE:

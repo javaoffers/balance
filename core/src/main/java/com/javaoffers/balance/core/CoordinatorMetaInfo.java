@@ -61,6 +61,11 @@ public class CoordinatorMetaInfo {
      */
     private volatile Command lastBroadcastCommand ;
 
+    /**
+     * lastFailShardingIds  .
+     */
+    private volatile Set<Integer> lastFailShardingIds = new HashSet<>();
+
 
     @Override
     public String toString() {
@@ -116,10 +121,23 @@ public class CoordinatorMetaInfo {
     //ParticipantExitTask
     public void removeOnlineParticipantId(String participantId){
         this.onlineParticipantIds.remove(participantId);
+        Map<Integer, String> lastPartitionsDesignationTmp = new HashMap<>();
+        this.lastPartitionsDesignation.forEach((shardingId, participantIdTmp)->{
+            if(participantIdTmp.equals(participantId)){
+                lastFailShardingIds.add(shardingId);
+            }else{
+                lastPartitionsDesignationTmp.put(shardingId, participantIdTmp);
+            }
+        });
+        this.lastPartitionsDesignation = lastPartitionsDesignationTmp;
     }
 
     public Set<String> getLastBroadcastPartitionIds() {
         return lastBroadcastPartitionIds;
+    }
+
+    public Set<Integer> getLastFailShardingIds() {
+        return lastFailShardingIds;
     }
 
     public void synLastBroadcastMetaInfo(BroadcastInfo broadcastInfo) {
@@ -135,6 +153,9 @@ public class CoordinatorMetaInfo {
             lastBroadcastPartitionIds.add(key);
         });
         this.lastBroadcastPartitionIds = lastBroadcastPartitionIds;
-        this.lastPartitionsDesignation = newDe;
+        if(!newDe.isEmpty()){
+            this.lastPartitionsDesignation = newDe;
+            this.lastFailShardingIds.clear();
+        }
     }
 }
