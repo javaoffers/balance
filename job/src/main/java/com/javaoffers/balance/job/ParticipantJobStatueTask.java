@@ -5,6 +5,8 @@ import com.javaoffers.balance.core.ParticipantMetaInfo;
 import com.javaoffers.balance.core.task.pariticipant.ParticipantTask;
 import com.javaoffers.balance.spi.Command;
 
+import java.util.List;
+
 public class ParticipantJobStatueTask extends ParticipantTask {
     private JobStatue jobStatus;
     public ParticipantJobStatueTask(AbstractBalanceServer balanceServer, JobStatue jobStatus) {
@@ -17,12 +19,8 @@ public class ParticipantJobStatueTask extends ParticipantTask {
         AbstractBalanceServer balanceServer = this.getBalanceServer();
         ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
         Command command = Command.RUNNING_WORK_DONE;
-        switch (this.jobStatus){
-            case DONE:
-            case ERROR:
-                command = Command.RUNNING_WORK_DONE;
-                break;
-
+        if(!this.jobStatus.state) {
+            participantMetaInfo.setLastFailShardingIds(jobStatus.getFailShardingNums());
         }
         participantMetaInfo.setCommand(command);
         balanceServer.updateParticipant(participantMetaInfo.toString());

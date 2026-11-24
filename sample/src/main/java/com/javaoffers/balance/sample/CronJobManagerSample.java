@@ -11,9 +11,11 @@ import com.javaoffers.balance.support.zk.ZookeeperBalanceServer;
 import org.apache.curator.framework.CuratorFramework;
 
 import java.text.DateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class CronJobManagerSample {
 
@@ -63,12 +65,17 @@ public class CronJobManagerSample {
         @Override
         public JobStatue job(List<Integer> shardingNum) {
             System.out.println("BalanceJobImpl:执行job "+GsonUtils.toJson(shardingNum)  +" : "+ new Date());
-            return JobStatue.DONE;
+            return JobStatue.done();
         }
 
         @Override
         public void done() {
             System.out.println("BalanceJobImpl:执行done "+" : "+ new Date());
+        }
+
+        @Override
+        public void fail() {
+
         }
     }
 
@@ -96,12 +103,21 @@ public class CronJobManagerSample {
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
-            return JobStatue.DONE;
+            int i = ThreadLocalRandom.current().nextInt(10);
+            if(i<8){
+                return JobStatue.fail(new ArrayList<>(shardingNum.get(0)));
+            }
+            return JobStatue.done();
         }
 
         @Override
         public void done() {
             System.out.println("BalanceJobImpl2:执行done over" + " : "+ new Date() );
+        }
+
+        @Override
+        public void fail() {
+            System.out.println("BalanceJobImpl2:执行 fail over" + " : "+ new Date() );
         }
 
 

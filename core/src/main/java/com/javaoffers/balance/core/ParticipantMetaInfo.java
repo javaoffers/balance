@@ -3,10 +3,7 @@ package com.javaoffers.balance.core;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class ParticipantMetaInfo {
 
@@ -31,6 +28,11 @@ public class ParticipantMetaInfo {
      * value: participantID.
      */
     private volatile List<Integer> shardingNums  = new ArrayList<>();
+
+    /**
+     * lastFailShardingIds  .
+     */
+    private volatile List<Integer> lastFailShardingIds = new ArrayList<>();
 
     /**
      * indicates the state of participate .
@@ -80,5 +82,9 @@ public class ParticipantMetaInfo {
 
     public Command getCommand() {
         return command;
+    }
+
+    public void setLastFailShardingIds(List<Integer> lastFailShardingIds) {
+        this.lastFailShardingIds = lastFailShardingIds;
     }
 }

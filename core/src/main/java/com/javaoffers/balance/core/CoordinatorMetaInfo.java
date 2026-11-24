@@ -47,11 +47,14 @@ public class CoordinatorMetaInfo {
     /**
      * key: shardingID.
      * value: participantID.
+     * 当partition退出时，会同步更改此数据。 且退出的数据将会放入 lastFailShardingIds
      */
     private volatile Map<Integer, String> lastPartitionsDesignation = new HashMap<>();
 
     /**
-     * Get participants for the final broadcast
+     * Get participants for the final broadcast.
+     * 此数据。只有在广播的时候才会更新。当一个参与者下线了。但是此时还没有广播。此数据依然会保留下线的参与者.
+     * 属于最近一次广播参与者的快照.
      */
     private volatile Set<String> lastBroadcastPartitionIds = new HashSet<>();
 
@@ -63,8 +66,10 @@ public class CoordinatorMetaInfo {
 
     /**
      * lastFailShardingIds  .
+     * key: shardingId
+     * value: participantId
      */
-    private volatile Set<Integer> lastFailShardingIds = new HashSet<>();
+    private volatile Map<Integer,String> lastFailShardingIds = new HashMap<>();
 
 
     @Override
@@ -121,15 +126,15 @@ public class CoordinatorMetaInfo {
     //ParticipantExitTask
     public void removeOnlineParticipantId(String participantId){
         this.onlineParticipantIds.remove(participantId);
-        Map<Integer, String> lastPartitionsDesignationTmp = new HashMap<>();
+        Map<Integer, String> newLastPartitionsDesignation = new HashMap<>();
         this.lastPartitionsDesignation.forEach((shardingId, participantIdTmp)->{
             if(participantIdTmp.equals(participantId)){
-                lastFailShardingIds.add(shardingId);
+                lastFailShardingIds.put(shardingId, participantIdTmp);
             }else{
-                lastPartitionsDesignationTmp.put(shardingId, participantIdTmp);
+                newLastPartitionsDesignation.put(shardingId, participantIdTmp);
             }
         });
-        this.lastPartitionsDesignation = lastPartitionsDesignationTmp;
+        this.lastPartitionsDesignation = newLastPartitionsDesignation;
     }
 
     public Set<String> getLastBroadcastPartitionIds() {
@@ -137,7 +142,7 @@ public class CoordinatorMetaInfo {
     }
 
     public Set<Integer> getLastFailShardingIds() {
-        return lastFailShardingIds;
+        return lastFailShardingIds.keySet();
     }
 
     public void synLastBroadcastMetaInfo(BroadcastInfo broadcastInfo) {

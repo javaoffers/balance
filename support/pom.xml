@@ -13,6 +13,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>zookeeper</module>
+        <module>zookeeper-34</module>
     </modules>
 
     <properties>
@@ -20,6 +21,7 @@
         <maven.compiler.target>8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <curator.version>5.9.0</curator.version>
+        <curator.version.low>2.13.0</curator.version.low>
     </properties>
 
 </project>

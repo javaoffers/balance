@@ -20,11 +20,16 @@ public class PrintJobSample implements BalanceJob {
     @Override
     public JobStatue job(List<Integer> shardingNum) {
         System.out.println("分片ID为："+GsonUtils.gson.toJson(shardingNum));
-        return JobStatue.DONE;
+        return JobStatue.done();
     }
 
     @Override
     public void done() {
+
+    }
+
+    @Override
+    public void fail() {
 
     }
 }

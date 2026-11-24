@@ -11,6 +11,7 @@ import com.javaoffers.balance.spi.role.Participant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -68,6 +69,7 @@ public class ParticipantAckTask extends ParticipantTask {
 
                 Command accept = participant.accept(this.broadcastInfo);
                 ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
+                participantMetaInfo.setLastFailShardingIds(Collections.emptyList());
                 if(command == Command.SHARDING){
                     participantMetaInfo.setPartitionsDesignation(shardingNums);
                 }

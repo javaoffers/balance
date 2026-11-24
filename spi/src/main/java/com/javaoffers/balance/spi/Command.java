@@ -11,6 +11,14 @@ public enum Command {
      * ignore Command. or mean that participant just start .
      */
     NODE(null),
+
+    /**
+     * The coordinator's serial number is lower than the participant's。
+     * Usually, after receiving this notification, the coordinator adds a 256. re-PENDING function.
+     * Ultimately, the coordinator will be the largest in the entire cluster。
+     */
+    LOW_SEQ(Role.PARTICIPANT),
+
     /**
      * Stop the participants from doing the work.
      * Whether work stops depends on the specific participants who achieve it
@@ -60,16 +68,14 @@ public enum Command {
     RUNNING_WORK_DONE(Role.PARTICIPANT),
 
     /**
+     * 失败整个调度流程.所有分片全部失败.
+     */
+    FAIL_RUNNING_WORK_DONE(Role.PARTICIPANT),
+
+    /**
      * 完成工作整个流程
      */
     FINISH_RUNNING_WORK_DONE(Role.COORDINATOR),
-
-    /**
-     * The coordinator's serial number is lower than the participant's。
-     * Usually, after receiving this notification, the coordinator adds a 256. re-PENDING function.
-     * Ultimately, the coordinator will be the largest in the entire cluster。
-     */
-    LOW_SEQ(Role.PARTICIPANT),
 
     /**
      * 参与者忽略协调者发送的命令。表示参与者还在工作未完成。暂时不能处理协调者的命令。
@@ -81,7 +87,12 @@ public enum Command {
      * 跳过超市检查
      */
     SKIP_TIME_OUT_CHECK(Role.COORDINATOR),
-    ;
+
+    /**
+     * 退出 / 挂了
+     */
+    EXITED(Role.PARTICIPANT);
+
     /**
      * who send the common.
      */

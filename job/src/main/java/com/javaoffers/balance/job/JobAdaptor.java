@@ -1,9 +1,6 @@
 package com.javaoffers.balance.job;
 
-import com.javaoffers.balance.core.AbstractBalanceServer;
-import com.javaoffers.balance.core.BalanceMetaInfo;
-import com.javaoffers.balance.core.BalanceServerConfiguration;
-import com.javaoffers.balance.core.BroadcastInfo;
+import com.javaoffers.balance.core.*;
 import com.javaoffers.balance.core.task.coordinator.RunningBroadcastTask;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.Broadcast;
@@ -15,8 +12,10 @@ import com.javaoffers.balance.spi.role.Role;
 
 import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
@@ -87,13 +86,27 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         JobBalanceMetaInfo balanceMetaInfo = (JobBalanceMetaInfo)balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
         balanceMetaInfo.setLastDoneDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         try {
+            CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
+            Set<Integer> lastFailShardingIds = coordinatorMetaInfo.getLastFailShardingIds();
+            if(!lastFailShardingIds.isEmpty()){
+                this.balanceJob.job(new ArrayList<>(lastFailShardingIds));
+            }
             this.balanceJob.done();
             balanceMetaInfo.setSuccess(true);
         }catch (Exception e){
             e.printStackTrace();
             balanceMetaInfo.setSuccess(false);
+            this.balanceJob.fail();
+            this.coordinator.failRunning(balanceServer);
+            return;
         }
         this.coordinator.finishRunning(balanceServer);
+    }
+
+    @Override
+    public void failRunning(AbstractBalanceServer balanceServer) {
+        this.balanceJob.fail();
+        this.coordinator.failRunning(balanceServer);
     }
 
     @Override
@@ -109,7 +122,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                     job = this.balanceJob.job(list);
                 }catch (Exception e){
                     e.printStackTrace();
-                    job = JobStatue.ERROR;
+                    job = JobStatue.fail(list);
                 }
                 this.balanceServer.work(new ParticipantJobStatueTask(this.balanceServer, job));
             });

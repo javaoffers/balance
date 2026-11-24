@@ -3,7 +3,6 @@ package com.javaoffers.balance.core.task.coordinator;
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.CoordinatorMetaInfo;
 import com.javaoffers.balance.core.ParticipantAckInfo;
-import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 import org.slf4j.Logger;
@@ -32,7 +31,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
     public void work() {
         String coordinatorId = getBalanceServer().getBalanceServerConfiguration().getCoordinatorId();
         System.out.println("AccessParticipantAckTask: 协调者"+coordinatorId+"接收参与者的ack : "
-                + this.participantAckInfo.getParticipantId() +" ack command" + this.participantAckInfo.getCommand());
+                + this.participantAckInfo.getParticipantId() +" ack command : " + this.participantAckInfo.getCommand());
 
         AbstractBalanceServer balanceServer = getBalanceServer();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
@@ -42,6 +41,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
             return;
         }
         Command command = this.participantAckInfo.getCommand();
+        //Update online data
         coordinatorMetaInfo.updateOnlineParticipantIds(this.participantAckInfo.getParticipantId(), command);
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
@@ -54,7 +54,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
 
             case PENDING_DONE:
                 for(String parcId : lastPartitionsDesignation.values()){
-                    if(onlineParticipantIds.get(parcId) != Command.PENDING_DONE){
+                    if( onlineParticipantIds.get(parcId) != Command.PENDING_DONE){
                         return;
                     }
                 }
@@ -63,7 +63,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
 
             case SHARDING_DONE:
                 for(String parcId : lastPartitionsDesignation.values()){
-                    if(onlineParticipantIds.get(parcId) != Command.SHARDING_DONE){
+                    if( onlineParticipantIds.get(parcId) != Command.SHARDING_DONE){
                         return;
                     }
                 }
@@ -72,7 +72,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
 
             case RUNNING_STARTED:
                 for(String parcId : lastPartitionsDesignation.values()){
-                    if(onlineParticipantIds.get(parcId) != Command.RUNNING_STARTED){
+                    if( onlineParticipantIds.get(parcId) != Command.RUNNING_STARTED){
                         return;
                     }
                 }
@@ -88,12 +88,14 @@ public class AccessParticipantAckTask extends CoordinatorTask {
 
             case RUNNING_WORK_DONE:
                 for(String parcId : lastPartitionsDesignation.values()){
-                    if(onlineParticipantIds.get(parcId) != Command.RUNNING_WORK_DONE){
+                    if( onlineParticipantIds.get(parcId) != Command.RUNNING_WORK_DONE){
                         return;
                     }
                 }
+                balanceServer.work(new RunningWorkFailCheckTask(balanceServer, this.participantAckInfo));
                 balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FINISH_RUNNING_WORK_DONE));
                 break;
+
         }
     }
 }

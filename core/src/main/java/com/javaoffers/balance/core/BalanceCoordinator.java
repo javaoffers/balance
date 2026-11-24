@@ -1,5 +1,6 @@
 package com.javaoffers.balance.core;
 
+import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
@@ -44,15 +45,17 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
 
     @Override
     public void pendingBroadcast(AbstractBalanceServer balanceServer) {
+        int shardingNum = balanceServer.getBalanceServerConfiguration().getShardingNum();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
-        Collection<String> participantIds = new ArrayList<>(lastPartitionsDesignation.values());
 
-        //At the first startup, there was no LastPartitionsDesignation
-        if(participantIds.isEmpty()){
-            participantIds = coordinatorMetaInfo.getOnlineParticipantIds().keySet();
-        }
+        Set<String> onlineParticipant = coordinatorMetaInfo.getOnlineParticipantIds().keySet();
 
+        //预备分片.
+        Map<String, List<Integer>> sharding = sharding(shardingNum, lastPartitionsDesignation, onlineParticipant);
+
+        //选定的机器
+        Collection<String> participantIds = new ArrayList<>(sharding.keySet());
         HashMap<String, List<Integer>> pendingPars = new HashMap<>();
         for(String parId : participantIds){
             pendingPars.put(parId, Collections.EMPTY_LIST);
@@ -88,6 +91,12 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         balanceServer.casUpdateBalanceNameSpace(balanceServer.getBalanceNameSpace(), GsonUtils.toJson(balanceMetaInfo));
     }
 
+    @Override
+    public void failRunning(AbstractBalanceServer balanceServer) {
+        log.error("all participant was failed");
+        balanceServer.work(new ConsistencyCheckTask(balanceServer, "failRunning"));
+    }
+
     //设置BroadcastInfoConsumer
     public void setBroadcastInfoConsumer(Function<BroadcastInfo,BroadcastInfo> consumer) {
         this.consumer = consumer;
@@ -95,6 +104,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
 
     /**
      *  SHARDING FUNCTIONALITY
+     *  相同的参数，分片的结果应该是一样的.
      * @param lastPartitionsDesignation oldDesignation
      * @param onlineParticipant cur online participant
      * @return sharding result

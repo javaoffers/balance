@@ -25,4 +25,9 @@ public interface BalanceJob {
      * 作业调度完成. 只有master job 才会被调用
      */
     public void done();
+
+    /**
+     * 整个调度分片全部失败.
+     */
+    public void fail();
 }

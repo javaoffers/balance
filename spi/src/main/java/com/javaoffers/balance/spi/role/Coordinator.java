@@ -33,4 +33,10 @@ public interface Coordinator<S extends BalanceServer<?>> {
      */
     void finishRunning(S balanceServer);
 
+    /**
+     * All shards failed.
+     * @param balanceServer
+     */
+    void failRunning(S balanceServer);
+
 }

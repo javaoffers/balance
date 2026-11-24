@@ -50,11 +50,6 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         if (this.curatorFramework.getState() != CuratorFrameworkState.STARTED) {
             throw new IllegalArgumentException("CuratorFrameworkState is not started");
         }
-        this.curatorFramework.getConnectionStateListenable().addListener((cf, cs) -> {
-            if (cs == ConnectionState.RECONNECTED) {
-                ZookeeperBalanceServer.this.start();
-            }
-        });
 
         try {
             //
@@ -70,6 +65,17 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
+        this.curatorFramework.getConnectionStateListenable().addListener((cf, cs) -> {
+            if (cs == ConnectionState.RECONNECTED) {
+                try {
+                    this.curatorFramework.getZookeeperClient().getZooKeeper().addAuthInfo("digest", this.digest.getBytes());
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+                ZookeeperBalanceServer.this.start();
+            }
+        });
     }
 
     @Override
