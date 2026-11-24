@@ -50,7 +50,10 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
 
         Set<String> onlineParticipant = coordinatorMetaInfo.getOnlineParticipantIds().keySet();
-
+        if(onlineParticipant.isEmpty()){
+            log.warn("没有发现协调者");
+            return;
+        }
         //预备分片.
         Map<String, List<Integer>> sharding = sharding(shardingNum, lastPartitionsDesignation, onlineParticipant);
 
