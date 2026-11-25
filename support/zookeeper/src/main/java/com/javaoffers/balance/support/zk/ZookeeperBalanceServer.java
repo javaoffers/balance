@@ -22,6 +22,7 @@ import org.apache.zookeeper.server.auth.DigestAuthenticationProvider;
 import java.io.IOException;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
@@ -34,6 +35,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     private volatile PathChildrenCache listenParticipants;
 
     private volatile NodeCache nodeCache;
+
+    private AtomicInteger hookState = new AtomicInteger(0);
 
     public ZookeeperBalanceServer(String balanceServiceName, CuratorFramework curatorFramework,
                                   int shardingNum,
@@ -69,11 +72,16 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         this.curatorFramework.getConnectionStateListenable().addListener((cf, cs) -> {
             if (cs == ConnectionState.RECONNECTED) {
                 try {
+                    //重新连接是，新的会话对象要重新认证.
                     this.curatorFramework.getZookeeperClient().getZooKeeper().addAuthInfo("digest", this.digest.getBytes());
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
-                ZookeeperBalanceServer.this.start();
+
+                if(ZookeeperBalanceServer.this.isStart()){
+                    ZookeeperBalanceServer.this.start();
+                }
+
             }
         });
     }
@@ -126,6 +134,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         } catch (Exception e) {
             if(e instanceof KeeperException.BadVersionException) {
                 //ignore
+                return;
             }
             throw new RuntimeException(e);
         }
@@ -147,9 +156,12 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     @Override
     public boolean createCoordinator(String coordinatorNameSpace, String data) {
         try {
-            if (checkExists(coordinatorNameSpace)) {
-                byte[] bytes = this.curatorFramework.getData().forPath(coordinatorNameSpace);
+            byte[] bytes = null;
+            if (checkExists(coordinatorNameSpace) && (bytes = this.curatorFramework.getData().forPath(coordinatorNameSpace)) != null) {
                 CoordinatorMetaInfo coordinatorMetaInfo = GsonUtils.gson.fromJson(new String(bytes), CoordinatorMetaInfo.class);
+                if(coordinatorMetaInfo == null){
+                    return false;
+                }
                 return coordinatorMetaInfo.getCoordinatorId().equalsIgnoreCase(this.getBalanceServerConfiguration().getCoordinatorId());
             }
 
@@ -256,7 +268,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     public String syncParticipantMetaInfo() {
         try {
             byte[] bytes = this.curatorFramework.getData().forPath(getParticipantId());
-            if (bytes != null || bytes.length > 0) {
+            if (bytes != null && bytes.length > 0) {
                 return new String(bytes);
             }
         } catch (KeeperException.NoNodeException e) {
@@ -271,7 +283,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     public String syncParticipantMetaInfoById(String participantId) {
         try {
             byte[] bytes = this.curatorFramework.getData().forPath(this.getParticipantNameSpace() + "/" + participantId);
-            if (bytes != null || bytes.length > 0) {
+            if (bytes != null && bytes.length > 0) {
                 return new String(bytes);
             }
         } catch (KeeperException.NoNodeException e) {
@@ -303,7 +315,13 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             listenParticipants = new PathChildrenCache(curatorFramework, this.getParticipantNameSpace(), true);
             listenParticipants.getListenable().addListener((cf, event) -> {
                 ChildData data = event.getData();
+                if(data == null){
+                    return;
+                }
                 byte[] bytes = data.getData();
+                if(bytes == null){
+                    return;
+                }
                 ParticipantAckInfo participantAckInfo = GsonUtils.gson.fromJson(new String(bytes), ParticipantAckInfo.class);
 
                 switch (event.getType()) {
@@ -321,7 +339,9 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 }
             });
             listenParticipants.start();
-            Runtime.getRuntime().addShutdownHook(new Thread(this::cleanAllListener));
+            if(this.hookState.compareAndSet(0, 1)){
+                Runtime.getRuntime().addShutdownHook(new Thread(this::cleanAllListener));
+            }
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -348,7 +368,10 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         });
         try {
             nodeCache.start(false);
-            Runtime.getRuntime().addShutdownHook(new Thread(this::cleanAllListener));
+            if(hookState.compareAndSet(0, 1)){
+                Runtime.getRuntime().addShutdownHook(new Thread(this::cleanAllListener));
+            }
+
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

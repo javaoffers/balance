@@ -21,7 +21,9 @@ public class RunningWorkFailCheckTask extends CoordinatorTask {
     void work() {
         List<Integer> failShardingNums = this.participantAckInfo.getFailShardingNums();
         if(!failShardingNums.isEmpty()){
-            this.getBalanceServer().getCoordinatorMetaInfo().getLastFailShardingIds().addAll(failShardingNums);
+            for(Integer shardingId : failShardingNums){
+                this.getBalanceServer().getCoordinatorMetaInfo().addLastFailShardingId(shardingId, this.participantAckInfo.getParticipantId());
+            }
         }
     }
 }

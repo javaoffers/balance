@@ -10,7 +10,7 @@ public class JobStatue {
     /**
      * 是否执行成功
      */
-    boolean state;
+    boolean state = true;
 
     /**
      * 任务执行失败时，可以指定失败分片。这样协调者可以进行补偿.
@@ -25,12 +25,14 @@ public class JobStatue {
 
     public static JobStatue fail(List<Integer> shardingNums) {
         JobStatue jobStatue = fail();
+        jobStatue.state = false;
         jobStatue.failShardingNums = shardingNums;
         return jobStatue;
     }
 
     public static JobStatue fail() {
         JobStatue jobStatue = new JobStatue();
+        jobStatue.state = false;
         jobStatue.failShardingNums = new ArrayList<>();
         return jobStatue;
     }

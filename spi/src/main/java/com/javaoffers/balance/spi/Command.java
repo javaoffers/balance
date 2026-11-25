@@ -68,7 +68,7 @@ public enum Command {
     RUNNING_WORK_DONE(Role.PARTICIPANT),
 
     /**
-     * 失败整个调度流程.所有分片全部失败.
+     * 失败整个调度流程. 分片在补偿的过程中也失败了.
      */
     FAIL_RUNNING_WORK_DONE(Role.PARTICIPANT),
 

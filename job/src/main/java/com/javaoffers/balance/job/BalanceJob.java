@@ -1,6 +1,7 @@
 package com.javaoffers.balance.job;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * desc.
@@ -27,7 +28,7 @@ public interface BalanceJob {
     public void done();
 
     /**
-     * 整个调度分片全部失败.
+     * 整个调度任务没有完成，补偿任务也失败. .
      */
-    public void fail();
+    public void fail(Map<Integer, String> failShardingNum);
 }

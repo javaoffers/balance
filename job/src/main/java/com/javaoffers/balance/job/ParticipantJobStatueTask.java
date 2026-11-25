@@ -20,7 +20,7 @@ public class ParticipantJobStatueTask extends ParticipantTask {
         ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
         Command command = Command.RUNNING_WORK_DONE;
         if(!this.jobStatus.state) {
-            participantMetaInfo.setLastFailShardingIds(jobStatus.getFailShardingNums());
+            participantMetaInfo.setFailShardingNums(jobStatus.getFailShardingNums());
         }
         participantMetaInfo.setCommand(command);
         balanceServer.updateParticipant(participantMetaInfo.toString());

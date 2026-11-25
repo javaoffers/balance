@@ -142,7 +142,15 @@ public class CoordinatorMetaInfo {
     }
 
     public Set<Integer> getLastFailShardingIds() {
-        return lastFailShardingIds.keySet();
+        return Collections.unmodifiableSet(lastFailShardingIds.keySet());
+    }
+
+    public void addLastFailShardingId(Integer shardingId, String participantId){
+        this.lastFailShardingIds.put(shardingId, participantId);
+    }
+
+    public String getLastFailShardingParticipantId(Integer shardingId){
+        return lastFailShardingIds.getOrDefault(shardingId,"NODE");
     }
 
     public void synLastBroadcastMetaInfo(BroadcastInfo broadcastInfo) {

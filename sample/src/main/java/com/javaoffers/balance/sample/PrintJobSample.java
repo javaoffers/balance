@@ -5,6 +5,7 @@ import com.javaoffers.balance.job.BalanceJob;
 import com.javaoffers.balance.job.JobStatue;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * desc.
@@ -29,7 +30,7 @@ public class PrintJobSample implements BalanceJob {
     }
 
     @Override
-    public void fail() {
+    public void fail(Map<Integer, String> failShardingNum) {
 
     }
 }

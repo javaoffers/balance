@@ -69,7 +69,7 @@ public class ParticipantAckTask extends ParticipantTask {
 
                 Command accept = participant.accept(this.broadcastInfo);
                 ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
-                participantMetaInfo.setLastFailShardingIds(Collections.emptyList());
+                participantMetaInfo.setFailShardingNums(Collections.emptyList());
                 if(command == Command.SHARDING){
                     participantMetaInfo.setPartitionsDesignation(shardingNums);
                 }

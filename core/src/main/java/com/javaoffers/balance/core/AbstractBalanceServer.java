@@ -95,6 +95,11 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      */
     private AtomicInteger timeOutCounter = new AtomicInteger(0);
 
+    /**
+     * is start
+     */
+    private volatile boolean start;
+
     public AbstractBalanceServer(BalanceServerConfiguration balanceServerConfiguration) {
         this.balanceServerConfiguration = balanceServerConfiguration;
     }
@@ -103,6 +108,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * start balance server
      */
     public synchronized void start() {
+        //start
+        this.start = true;
 
         if (this.balanceServerConfiguration == null) {
             throw new IllegalStateException("balanceServerConfiguration is null");
@@ -371,6 +378,10 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         }
     }
 
+    public boolean isStart() {
+        return start;
+    }
+
     /**
      * Obtain the largest serial number from the global system.
      *
@@ -397,5 +408,6 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @param participantId participantId-xx
      */
     public abstract void createParticipantNameSpace(String participantId);
+
 
 }

@@ -27,12 +27,7 @@ public class CoordinatorListenerImpl implements CoordinatorListener<BroadcastInf
 
     @Override
     public void delete(BroadcastInfo broadcastInfo, BalanceServer<?> balanceServer) {
-        try {
-            Thread.sleep(5000);
-        }catch (Exception e) {
-            e.printStackTrace();
-        }
         AbstractBalanceServer bs = (AbstractBalanceServer) balanceServer;
-        bs.work(new RestartTask(bs));
+        bs.work(new RestartTask(bs),5);
     }
 }

@@ -12,10 +12,7 @@ import com.javaoffers.balance.spi.role.Role;
 
 import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
@@ -85,27 +82,46 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     public void finishRunning(AbstractBalanceServer balanceServer) {
         JobBalanceMetaInfo balanceMetaInfo = (JobBalanceMetaInfo)balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
         balanceMetaInfo.setLastDoneDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
+        Set<Integer> lastFailShardingIds = coordinatorMetaInfo.getLastFailShardingIds();
         try {
-            CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
-            Set<Integer> lastFailShardingIds = coordinatorMetaInfo.getLastFailShardingIds();
             if(!lastFailShardingIds.isEmpty()){
-                this.balanceJob.job(new ArrayList<>(lastFailShardingIds));
+                //注意：这里会占用着线程. 任务调度目前设计的是串的.
+                JobStatue job = this.balanceJob.job(new ArrayList<>(lastFailShardingIds));
+                if(!job.state){
+                    List<Integer> failShardingNums = job.getFailShardingNums();
+                    fail(failShardingNums, coordinatorMetaInfo);
+                    balanceMetaInfo.setSuccess(false);
+                    this.coordinator.failRunning(balanceServer);
+                    coordinatorMetaInfo.setLastBroadcastCommand(Command.FAIL_RUNNING_WORK_DONE);
+                    return;
+                }
             }
             this.balanceJob.done();
             balanceMetaInfo.setSuccess(true);
         }catch (Exception e){
             e.printStackTrace();
             balanceMetaInfo.setSuccess(false);
-            this.balanceJob.fail();
+            fail(lastFailShardingIds, coordinatorMetaInfo);
             this.coordinator.failRunning(balanceServer);
             return;
         }
         this.coordinator.finishRunning(balanceServer);
     }
 
+    private void fail(Collection<Integer> failShardingNums, CoordinatorMetaInfo coordinatorMetaInfo) {
+        HashMap<Integer, String> failInfo = new HashMap<>();
+        for(Integer shardingId : failShardingNums){
+            failInfo.put(shardingId, coordinatorMetaInfo.getLastFailShardingParticipantId(shardingId));
+        }
+        this.balanceJob.fail(failInfo);
+    }
+
     @Override
     public void failRunning(AbstractBalanceServer balanceServer) {
-        this.balanceJob.fail();
+        CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
+        Set<Integer> lastFailShardingIds = coordinatorMetaInfo.getLastFailShardingIds();
+        fail(lastFailShardingIds, coordinatorMetaInfo);
         this.coordinator.failRunning(balanceServer);
     }
 

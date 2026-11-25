@@ -32,7 +32,7 @@ public class ParticipantMetaInfo {
     /**
      * lastFailShardingIds  .
      */
-    private volatile List<Integer> lastFailShardingIds = new ArrayList<>();
+    private volatile List<Integer> failShardingNums = new ArrayList<>();
 
     /**
      * indicates the state of participate .
@@ -84,7 +84,7 @@ public class ParticipantMetaInfo {
         return command;
     }
 
-    public void setLastFailShardingIds(List<Integer> lastFailShardingIds) {
-        this.lastFailShardingIds = lastFailShardingIds;
+    public void setFailShardingNums(List<Integer> lastFailShardingIds) {
+        this.failShardingNums = lastFailShardingIds;
     }
 }

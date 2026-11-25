@@ -11,10 +11,7 @@ import com.javaoffers.balance.support.zk.ZookeeperBalanceServer;
 import org.apache.curator.framework.CuratorFramework;
 
 import java.text.DateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class CronJobManagerSample {
@@ -74,7 +71,7 @@ public class CronJobManagerSample {
         }
 
         @Override
-        public void fail() {
+        public void fail(Map<Integer, String> failShardingNum) {
 
         }
     }
@@ -104,8 +101,11 @@ public class CronJobManagerSample {
                 throw new RuntimeException(e);
             }
             int i = ThreadLocalRandom.current().nextInt(10);
-            if(i<8){
-                return JobStatue.fail(new ArrayList<>(shardingNum.get(0)));
+            if(i<3){
+                System.out.printf("失败分区："+shardingNum.get(0));
+                ArrayList<Integer> objects = new ArrayList<>();
+                objects.add(shardingNum.get(0));
+                return JobStatue.fail(objects);
             }
             return JobStatue.done();
         }
@@ -116,7 +116,7 @@ public class CronJobManagerSample {
         }
 
         @Override
-        public void fail() {
+        public void fail(Map<Integer, String> failShardingNum) {
             System.out.println("BalanceJobImpl2:执行 fail over" + " : "+ new Date() );
         }
 

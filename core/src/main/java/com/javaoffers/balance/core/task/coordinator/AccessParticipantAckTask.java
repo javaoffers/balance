@@ -87,12 +87,12 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                 break;
 
             case RUNNING_WORK_DONE:
+                balanceServer.work(new RunningWorkFailCheckTask(balanceServer, this.participantAckInfo));
                 for(String parcId : lastPartitionsDesignation.values()){
                     if( onlineParticipantIds.get(parcId) != Command.RUNNING_WORK_DONE){
                         return;
                     }
                 }
-                balanceServer.work(new RunningWorkFailCheckTask(balanceServer, this.participantAckInfo));
                 balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FINISH_RUNNING_WORK_DONE));
                 break;
 
