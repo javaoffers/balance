@@ -26,7 +26,7 @@ public class ShardingBroadcastTask extends CoordinatorTask {
             Coordinator  coordinator = serverConfiguration.getCoordinator();
             coordinator.shardingBroadcast(balanceServer);
             balanceServer.work(new TimeOutBroadcastCheckTask(balanceServer,
-                            Command.SHARDING_DONE,
+                            Command.SHARDING,
                             balanceServer.getSeq()),
                     TimeOutBroadcastCheckTask.WAITE_SECOND_30);
         }catch (BroadcastException e) {

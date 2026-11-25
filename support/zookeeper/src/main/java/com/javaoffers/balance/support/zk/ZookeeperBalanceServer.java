@@ -2,6 +2,7 @@ package com.javaoffers.balance.support.zk;
 
 import com.javaoffers.balance.core.*;
 import com.javaoffers.balance.core.task.ConsistencyCheckTask;
+import com.javaoffers.balance.core.task.RestartTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.listener.CoordinatorListener;
 import com.javaoffers.balance.spi.listener.ParticipantListener;
@@ -79,7 +80,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 }
 
                 if(ZookeeperBalanceServer.this.isStart()){
-                    ZookeeperBalanceServer.this.start();
+                    this.work(new RestartTask(this));
                 }
 
             }

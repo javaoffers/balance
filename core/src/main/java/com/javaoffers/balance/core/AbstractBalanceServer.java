@@ -12,6 +12,7 @@ import com.javaoffers.balance.spi.role.Role;
 import java.util.HashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -77,7 +78,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * Any processing is executed by workExecutor. Include listener processing.
      * so No concurrency issues will occur for this balance server.
      */
-    private volatile ScheduledExecutorService workExecutor ;
+    private volatile ScheduledThreadPoolExecutor workExecutor ;
 
     /**
      * coordinatorMetaInfo. Only if the current role is COORDINATOR will have this data
@@ -146,6 +147,9 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @param balanceTask bt
      */
     public void work(BalanceTask balanceTask){
+        if(workExecutor == null) {
+            return;
+        }
         workExecutor.submit(balanceTask);
     }
 
@@ -159,14 +163,17 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @param waitSecond ws.
      */
     public void work(BalanceTask balanceTask, int waitSecond){
+        if(workExecutor == null) {
+            return;
+        }
         workExecutor.schedule(balanceTask, waitSecond, TimeUnit.SECONDS);
     }
 
     private void doWork() {
-        while (workExecutor != null && !workExecutor.isShutdown()){
+        while (workExecutor != null && !workExecutor.isShutdown()) {
             workExecutor.shutdownNow();
         }
-        workExecutor = Executors.newScheduledThreadPool(1);
+        workExecutor = new ScheduledThreadPoolExecutor(1);
         workExecutor.submit(new ConsistencyCheckTask(this, "Server"));
     }
 

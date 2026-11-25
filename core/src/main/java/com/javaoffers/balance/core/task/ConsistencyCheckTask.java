@@ -46,7 +46,13 @@ public class ConsistencyCheckTask extends BalanceTask {
                         Map<String, Command> onlineParticipantIds = new HashMap<>();
                         for (String parId : participantIds) {
                             String participantMetaInfoStr = balanceServer.syncParticipantMetaInfoById(parId);
+                            if(participantMetaInfoStr==null){
+                                continue;
+                            }
                             ParticipantMetaInfo participantMetaInfo = GsonUtils.gson.fromJson(participantMetaInfoStr, ParticipantMetaInfo.class);
+                            if(participantMetaInfo == null){
+                                continue;
+                            }
                             if(participantMetaInfo.getSeq() != balanceServer.getSeq()){
                                 onlineParticipantIds.put(parId, Command.NODE);
                             }else{

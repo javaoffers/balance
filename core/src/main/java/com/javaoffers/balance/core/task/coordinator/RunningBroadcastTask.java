@@ -35,7 +35,7 @@ public class RunningBroadcastTask extends CoordinatorTask {
             Coordinator coordinator = serverConfiguration.getCoordinator();
             coordinator.runningBroadcast(balanceServer);
             balanceServer.work(new TimeOutBroadcastCheckTask(balanceServer,
-                            Command.RUNNING_STARTED,
+                            Command.RUNNING,
                             balanceServer.getSeq()),
                     TimeOutBroadcastCheckTask.WAITE_SECOND_30);
         }catch (BroadcastException e) {

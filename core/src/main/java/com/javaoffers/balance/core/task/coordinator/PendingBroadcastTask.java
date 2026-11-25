@@ -27,7 +27,7 @@ public class PendingBroadcastTask extends CoordinatorTask {
             Coordinator  coordinator = serverConfiguration.getCoordinator();
             coordinator.pendingBroadcast(balanceServer);
             balanceServer.work(new TimeOutBroadcastCheckTask(balanceServer,
-                            Command.PENDING_DONE,
+                            Command.PENDING,
                             balanceServer.getSeq()),
                     TimeOutBroadcastCheckTask.WAITE_SECOND_30);
         }catch (BroadcastException e) {

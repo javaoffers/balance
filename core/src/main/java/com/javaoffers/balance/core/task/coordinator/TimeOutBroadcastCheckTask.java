@@ -27,8 +27,7 @@ public class TimeOutBroadcastCheckTask extends CoordinatorTask {
     public static final int TIME_OUT_C = 10;
 
     /**
-     * Expect the commands participants will respond to.
-     * PENDING_DONE、SHARDING_DONE、RUNNING_STARTED.
+     * 当前的执行的命令
      */
     private Command command;
 
@@ -47,6 +46,9 @@ public class TimeOutBroadcastCheckTask extends CoordinatorTask {
     public void work() {
 
         AbstractBalanceServer balanceServer = getBalanceServer();
+        if(this.seq != balanceServer.getSeq()){
+            return;
+        }
         //I t's outdated. it mean timeout task is expire time.
         // because there is new pending task or sharding had broadcasted
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
@@ -55,10 +57,9 @@ public class TimeOutBroadcastCheckTask extends CoordinatorTask {
         System.out.println("TimeOutBroadcastCheckTask : run old"
                 + this.seq+": new "+ balanceServer.getSeq()+", lastBroadcastCommand :"
                 +lastBroadcastCommand+ ", onlineParticipantIds : "+ GsonUtils.gson.toJson(onlineParticipantIds));
-        if(this.seq != balanceServer.getSeq()
-                || lastBroadcastCommand == Command.FINISH_SHARDING
-                || lastBroadcastCommand == Command.FINISH_RUNNING_STARTED
-                || lastBroadcastCommand == Command.SKIP_TIME_OUT_CHECK) {
+
+        //说明已尽过期.
+        if( lastBroadcastCommand != command ) {
             return;
         }
 
