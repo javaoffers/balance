@@ -105,6 +105,10 @@ public class CoordinatorMetaInfo {
         this.lastBroadcastCommand = lastBroadcastCommand;
     }
 
+    public void setLastFailShardingIds(Map<Integer, String> lastFailShardingIds) {
+        this.lastFailShardingIds = lastFailShardingIds;
+    }
+
     public void setLastBroadcastSeq(long lastBroadcastSeq) {
         this.lastBroadcastSeq = lastBroadcastSeq;
     }

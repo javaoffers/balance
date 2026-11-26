@@ -93,7 +93,6 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                     fail(failShardingNums, coordinatorMetaInfo);
                     balanceMetaInfo.setSuccess(false);
                     this.coordinator.failRunning(balanceServer);
-                    coordinatorMetaInfo.setLastBroadcastCommand(Command.FAIL_RUNNING_WORK_DONE);
                     return;
                 }
             }
@@ -105,6 +104,9 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
             fail(lastFailShardingIds, coordinatorMetaInfo);
             this.coordinator.failRunning(balanceServer);
             return;
+        }finally {
+            //clean
+            coordinatorMetaInfo.setLastFailShardingIds(new HashMap<>());
         }
         this.coordinator.finishRunning(balanceServer);
     }
@@ -120,9 +122,17 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     @Override
     public void failRunning(AbstractBalanceServer balanceServer) {
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
-        Set<Integer> lastFailShardingIds = coordinatorMetaInfo.getLastFailShardingIds();
-        fail(lastFailShardingIds, coordinatorMetaInfo);
-        this.coordinator.failRunning(balanceServer);
+        try {
+            Set<Integer> lastFailShardingIds = coordinatorMetaInfo.getLastFailShardingIds();
+            fail(lastFailShardingIds, coordinatorMetaInfo);
+            this.coordinator.failRunning(balanceServer);
+        }catch (Exception e){
+            e.printStackTrace();
+        }finally {
+            //clean
+            coordinatorMetaInfo.setLastFailShardingIds(new HashMap<>());
+        }
+
     }
 
     @Override

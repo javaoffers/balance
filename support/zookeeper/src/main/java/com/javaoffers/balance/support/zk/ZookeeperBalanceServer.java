@@ -97,7 +97,13 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             }
             for (String participantId : allParticipantIds) {
                 byte[] bytes = this.curatorFramework.getData().forPath(this.getParticipantNameSpace() + "/" + participantId);
+                if(bytes == null){
+                    continue;
+                }
                 ParticipantMetaInfo participantMetaInfo = GsonUtils.gson.fromJson(new String(bytes), ParticipantMetaInfo.class);
+                if(participantMetaInfo == null){
+                    continue;
+                }
                 seq = Math.max(seq, participantMetaInfo.getSeq());
             }
             return seq;

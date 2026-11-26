@@ -18,6 +18,7 @@ public class ZookeeperBalanceCoordinator extends BalanceCoordinator {
         }
 
         for(int i=0; i<shardingNum; i++){
+            //onlineParticipant 不会为空.
             String parId = onlineParticipantList.get(i % onlineParticipantList.size());
             sharding.putIfAbsent(parId, new ArrayList<>());
             sharding.get(parId).add(i);

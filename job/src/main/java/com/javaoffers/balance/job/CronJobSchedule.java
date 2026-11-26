@@ -33,7 +33,7 @@ public class CronJobSchedule {
      * 开始调度.
      * @throws Exception
      */
-    public void start() throws Exception {
+    public synchronized void start() throws Exception {
         scheduler.clear();
         cronJobManager.forEach((jobKey, jobManager) -> {
             try {
@@ -67,19 +67,21 @@ public class CronJobSchedule {
      */
     public void reset(BalanceJob balanceJob, String exp) throws Exception {
         String name = balanceJob.getClass().getName();
+        CronJobManager cjm = cronJobManager.get(name);
+        if (cjm == null) {
+            throw new IllegalArgumentException("CronJobManager not found for: " + name);
+        }
+        String balanceName = cjm.getBalanceServer()
+                .getBalanceServerConfiguration().getBalanceName();
         JobKey jobKey = JobKey.jobKey(name, name);
 
-        // 1. 暂停任务
-        scheduler.pauseJob(jobKey);
-
-        // 2. 构建新的 Trigger（例如修改 Cron 表达式）
+        TriggerKey oldKey = TriggerKey.triggerKey("Trigger:" + balanceName, name);
         CronTrigger newTrigger = TriggerBuilder.newTrigger()
-                .withIdentity(name, name)
+                .withIdentity("Trigger:" + balanceName, name)
+                .forJob(jobKey)
                 .withSchedule(CronScheduleBuilder.cronSchedule(exp))
                 .build();
-
-        // 3. 执行替换
-        scheduler.rescheduleJob(TriggerKey.triggerKey(name, name), newTrigger);
+        scheduler.rescheduleJob(oldKey, newTrigger);
     }
 
 

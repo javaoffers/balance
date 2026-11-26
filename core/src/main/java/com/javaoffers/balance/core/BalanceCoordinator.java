@@ -34,6 +34,10 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
         Set<String> onlineParticipant = coordinatorMetaInfo.getOnlineParticipantIds().keySet();
+        if(onlineParticipant.isEmpty()){
+            log.warn("没有发现协调者");
+            return;
+        }
         Map<String, List<Integer>> sharding = sharding(shardingNum, lastPartitionsDesignation, onlineParticipant);
         BroadcastInfo broadcastInfo = new BroadcastInfo(coordinatorMetaInfo.getCoordinatorId(),
                 sharding, Command.SHARDING, balanceServer.getNextSeq());
@@ -84,6 +88,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
                 pendingPars, Command.RUNNING, balanceServer.getNextSeq());
         coordinatorMetaInfo.setLastBroadcastCommand(Command.RUNNING);
         coordinatorMetaInfo.setLastBroadcastSeq(broadcastInfo.getSeq());
+        coordinatorMetaInfo.setLastFailShardingIds(new HashMap<>());
         log.info("running info : {}", broadcastInfo);
         balanceServer.updateCoordinator(consumer.apply(broadcastInfo).toString());
     }

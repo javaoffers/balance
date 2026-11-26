@@ -206,7 +206,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         try {
             return participantMetaInfo.getParticipantId().equalsIgnoreCase(this.participantMetaInfo.getParticipantId());
         }catch (Exception e){
-            throw e;
+            e.printStackTrace();
+            return false;
         }
 
 
