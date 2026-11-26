@@ -23,6 +23,13 @@ public interface BalanceJob {
     public JobStatue job(List<Integer> shardingNum);
 
     /**
+     * 当有分片作业失败后会补偿调度作业.
+     * 只补偿一次。如果不成功则调用fail
+     * @param shardingNum 当前的作业数
+     */
+    public JobStatue recoup(List<Integer> shardingNum);
+
+    /**
      * 作业调度完成. 只有master job 才会被调用
      */
     public void done();

@@ -3,7 +3,9 @@ package com.javaoffers.balance.core;
 import com.javaoffers.balance.spi.Command;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * desc.
@@ -15,6 +17,7 @@ public class ParticipantAckInfo {
     private long seq;
     private Command command;
     private List<Integer> failShardingNums;
+    private Map<String,String> extra = new HashMap<>();
 
     public String getParticipantId() {
         return participantId;
@@ -30,6 +33,10 @@ public class ParticipantAckInfo {
 
     public List<Integer> getFailShardingNums() {
         return failShardingNums == null? Collections.EMPTY_LIST : failShardingNums;
+    }
+
+    public Map<String, String> getExtra() {
+        return extra;
     }
 
     public ParticipantAckInfo get(Command command){

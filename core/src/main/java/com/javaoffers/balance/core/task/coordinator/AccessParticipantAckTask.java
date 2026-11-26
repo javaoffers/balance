@@ -11,6 +11,8 @@ import org.slf4j.LoggerFactory;
 import java.util.HashSet;
 import java.util.Map;
 
+import static com.javaoffers.balance.spi.Command.LOW_SEQ;
+
 /**
  * desc.
  *
@@ -50,6 +52,12 @@ public class AccessParticipantAckTask extends CoordinatorTask {
             case NODE:
                 log.warn("一般只有在创建的时候才为NODE");
             case LOW_SEQ:
+                //这里必须存在.
+                long seq = Long.valueOf(this.participantAckInfo.getExtra().get(LOW_SEQ.name()));
+                if(seq > balanceServer.getSeq()) {
+                    balanceServer.casBroadcastSeq(seq + 256);
+                    balanceServer.work(new PendingBroadcastTask(balanceServer,"LOW_SEQ"));
+                }
                 break;
 
             case PENDING_DONE:

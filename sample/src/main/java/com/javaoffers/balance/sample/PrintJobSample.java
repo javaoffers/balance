@@ -25,6 +25,12 @@ public class PrintJobSample implements BalanceJob {
     }
 
     @Override
+    public JobStatue recoup(List<Integer> shardingNum) {
+        System.out.println("开始补偿 ： "+ GsonUtils.toJson(shardingNum));
+        return JobStatue.done();
+    }
+
+    @Override
     public void done() {
 
     }

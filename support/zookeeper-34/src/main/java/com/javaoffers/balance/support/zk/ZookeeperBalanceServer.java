@@ -74,6 +74,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             if (cs == ConnectionState.RECONNECTED) {
                 try {
                     //重新连接是，新的会话对象要重新认证.
+                    System.out.println("重新连接");
                     this.curatorFramework.getZookeeperClient().getZooKeeper().addAuthInfo("digest", this.digest.getBytes());
                 } catch (Exception e) {
                     throw new RuntimeException(e);

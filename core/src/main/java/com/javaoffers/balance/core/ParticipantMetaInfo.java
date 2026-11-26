@@ -39,6 +39,12 @@ public class ParticipantMetaInfo {
      */
     private volatile Command command = Command.NODE;
 
+    /**
+     * Additional Information.
+     * one time use. The string will be cleared after the toString function is executed.
+     */
+    private Map<String,String> extra = new HashMap<>();
+
     public String getHost() {
         return host;
     }
@@ -65,7 +71,9 @@ public class ParticipantMetaInfo {
 
     @Override
     public String toString() {
-        return GsonUtils.toJson(this);
+        String json = GsonUtils.toJson(this);
+        this.extra = null;
+        return json;
     }
 
     public String getParticipantId() {
@@ -86,5 +94,9 @@ public class ParticipantMetaInfo {
 
     public void setFailShardingNums(List<Integer> lastFailShardingIds) {
         this.failShardingNums = lastFailShardingIds;
+    }
+
+    public void setExtra(Map<String,String> extra) {
+        this.extra = extra;
     }
 }

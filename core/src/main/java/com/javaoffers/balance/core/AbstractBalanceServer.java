@@ -117,7 +117,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         }
 
         //Initialize the balanceID namespace
-        createBalance(this.balanceServerConfiguration.getBalanceId(), GsonUtils.toJson(balanceServerConfiguration.getBalanceMetaInfo()));
+        createBalance(this.balanceServerConfiguration.getNameSpace(),
+                this.balanceServerConfiguration.getBalanceId(), GsonUtils.toJson(balanceServerConfiguration.getBalanceMetaInfo()));
 
         //Start trying to join the cluster as coordinator
         boolean coordinator = tryAsCoordinator();
@@ -215,7 +216,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
 
     @Override
-    public boolean createBalance(String balanceId, String data) {
+    public boolean createBalance(String nameSpace, String balanceId, String data) {
         // /balance-server/balanceId-xx
         this.balanceNameSpace = BALANCE_SERVER + balanceId;
         //create /balance-server/balanceId-xx/coordinator

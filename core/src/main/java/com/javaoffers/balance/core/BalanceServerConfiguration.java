@@ -10,6 +10,11 @@ import com.javaoffers.balance.spi.role.Participant;
  */
 public class BalanceServerConfiguration {
     /**
+     * nameSpace
+     */
+    private String nameSpace;
+
+    /**
      * balanceId. The only one in the entire situation
      */
     private String balanceId;
@@ -178,5 +183,13 @@ public class BalanceServerConfiguration {
 
     public int getWaitDoneCount() {
         return waitDoneCount;
+    }
+
+    public String getNameSpace() {
+        return nameSpace == null ? "" : this.nameSpace;
+    }
+
+    public void setNameSpace(String nameSpace) {
+        this.nameSpace = nameSpace;
     }
 }

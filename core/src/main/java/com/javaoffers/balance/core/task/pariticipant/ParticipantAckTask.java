@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -45,11 +46,13 @@ public class ParticipantAckTask extends ParticipantTask {
             //if low seq. dont need to work job
             ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
             participantMetaInfo.setCommand(Command.LOW_SEQ);
+            participantMetaInfo.setSeq(broadcastInfo.getSeq());
+            HashMap<String, String> extra = new HashMap<>();
+            extra.put(Command.LOW_SEQ.name(), String.valueOf(balanceServer.getSeq()));
+            participantMetaInfo.setExtra(extra);
             balanceServer.updateParticipant(participantMetaInfo.toString());
             return;
         }
-
-
 
         //process command
         BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();

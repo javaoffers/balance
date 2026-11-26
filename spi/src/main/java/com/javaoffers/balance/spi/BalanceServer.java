@@ -14,7 +14,7 @@ public interface BalanceServer<T> {
      * @param balanceId Used to identify unique namespaces.
      * @return
      */
-    boolean createBalance(String balanceId, T data);
+    boolean createBalance(String nameSpace, String balanceId, T data);
 
     /**
      * Create coordinators.

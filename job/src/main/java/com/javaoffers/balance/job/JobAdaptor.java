@@ -87,7 +87,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         try {
             if(!lastFailShardingIds.isEmpty()){
                 //注意：这里会占用着线程. 任务调度目前设计的是串的.
-                JobStatue job = this.balanceJob.job(new ArrayList<>(lastFailShardingIds));
+                JobStatue job = this.balanceJob.recoup(new ArrayList<>(lastFailShardingIds));
                 if(!job.state){
                     List<Integer> failShardingNums = job.getFailShardingNums();
                     fail(failShardingNums, coordinatorMetaInfo);

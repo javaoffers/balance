@@ -66,6 +66,12 @@ public class CronJobManagerSample {
         }
 
         @Override
+        public JobStatue recoup(List<Integer> shardingNum) {
+            System.out.println("开始补偿 ： "+ GsonUtils.toJson(shardingNum));
+            return JobStatue.done();
+        }
+
+        @Override
         public void done() {
             System.out.println("BalanceJobImpl:执行done "+" : "+ new Date());
         }
@@ -102,11 +108,17 @@ public class CronJobManagerSample {
             }
             int i = ThreadLocalRandom.current().nextInt(10);
             if(i<3){
-                System.out.printf("失败分区："+shardingNum.get(0));
+                System.out.println("失败分区："+shardingNum.get(0));
                 ArrayList<Integer> objects = new ArrayList<>();
                 objects.add(shardingNum.get(0));
                 return JobStatue.fail(objects);
             }
+            return JobStatue.done();
+        }
+
+        @Override
+        public JobStatue recoup(List<Integer> shardingNum) {
+            System.out.println("开始补偿 ： "+ GsonUtils.toJson(shardingNum));
             return JobStatue.done();
         }
 
