@@ -2,6 +2,7 @@ package com.javaoffers.balance.core;
 
 import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
+import com.javaoffers.balance.spi.Broadcast;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
 import com.javaoffers.balance.spi.role.Coordinator;
@@ -26,7 +27,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
 
     private static final Logger log = LoggerFactory.getLogger(BalanceCoordinator.class);
 
-    private Function<BroadcastInfo,BroadcastInfo> consumer = broadcastInfo -> broadcastInfo;
+    private Function<Broadcast,Broadcast> consumer = broadcastInfo -> broadcastInfo;
 
     @Override
     public synchronized void shardingBroadcast(AbstractBalanceServer balanceServer) {
@@ -94,6 +95,11 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
     }
 
     @Override
+    public void noAckBroadcast(AbstractBalanceServer balanceServer, Broadcast broadcastInfo) {
+        balanceServer.updateCoordinator(consumer.apply(broadcastInfo).toString());
+    }
+
+    @Override
     public void finishRunning(AbstractBalanceServer balanceServer) {
         BalanceMetaInfo balanceMetaInfo = balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
         balanceServer.casUpdateBalanceNameSpace(balanceServer.getBalanceNameSpace(), GsonUtils.toJson(balanceMetaInfo));
@@ -106,7 +112,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
     }
 
     //设置BroadcastInfoConsumer
-    public void setBroadcastInfoConsumer(Function<BroadcastInfo,BroadcastInfo> consumer) {
+    public void setBroadcastInfoConsumer(Function<Broadcast,Broadcast> consumer) {
         this.consumer = consumer;
     }
 

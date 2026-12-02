@@ -40,6 +40,9 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
 
     private volatile Future<?> submit;
 
+    //key: participantId. value: fail count
+    private final Map<String, Integer> failParticipant = new HashMap<>();
+
     public JobAdaptor(AbstractBalanceServer balanceServer, BalanceJob balanceJob, JobManager jobManager) {
         this.balanceServer = balanceServer;
         this.participant = balanceServer.getBalanceServerConfiguration().getParticipant();
@@ -94,6 +97,17 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                     balanceMetaInfo.setSuccess(false);
                     this.coordinator.failRunning(balanceServer);
                     return;
+                }else{
+                    //补偿成功。记录一下。表示分片本身的逻辑没有问题。可能是内部的环境问题。比如jdbc，redis等
+                    Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
+                    Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
+                    for(Integer failShardingNum : lastFailShardingIds){
+                        if(lastPartitionsDesignation.get(failShardingNum) != null){
+                            failParticipant.merge(lastPartitionsDesignation.get(failShardingNum), 1, Integer::sum);
+                        }
+                    }
+                    //剔除已经下线的和多次失败的。避免内存泄露
+                    
                 }
             }
             this.balanceJob.done();
@@ -159,6 +173,11 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
             }
         }
         return accept;
+    }
+
+    @Override
+    public void noAckBroadcast(AbstractBalanceServer balanceServer, Broadcast broadcastInfo) {
+        this.coordinator.noAckBroadcast(balanceServer, broadcastInfo);
     }
 
 }

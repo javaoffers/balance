@@ -8,13 +8,11 @@ import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.role.Participant;
+
+import java.util.*;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * desc.
@@ -64,19 +62,27 @@ public class ParticipantAckTask extends ParticipantTask {
             return;
         }
         List<Integer> shardingNums = data.get(configuration.getParticipantId());
-
+        ParticipantMetaInfo participantMetaInfo = null;
         switch (command){
             case PENDING:
             case SHARDING:
             case RUNNING:
 
                 Command accept = participant.accept(this.broadcastInfo);
-                ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
+                participantMetaInfo = balanceServer.getParticipantMetaInfo();
                 participantMetaInfo.setFailShardingNums(Collections.emptyList());
                 if(command == Command.SHARDING){
                     participantMetaInfo.setPartitionsDesignation(shardingNums);
                 }
                 participantMetaInfo.setCommand(accept);
+                participantMetaInfo.setSeq(broadcastInfo.getSeq());
+                balanceServer.updateParticipant(participantMetaInfo.toString());
+                break;
+            case NO_ACK_DOWN:
+                participantMetaInfo = balanceServer.getParticipantMetaInfo();
+                participantMetaInfo.setFailShardingNums(Collections.emptyList());
+                participantMetaInfo.setPartitionsDesignation(new ArrayList<>());
+                participantMetaInfo.setCommand(command);
                 participantMetaInfo.setSeq(broadcastInfo.getSeq());
                 balanceServer.updateParticipant(participantMetaInfo.toString());
                 break;

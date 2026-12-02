@@ -91,7 +91,16 @@ public enum Command {
     /**
      * 退出 / 挂了
      */
-    EXITED(Role.PARTICIPANT);
+    EXITED(Role.PARTICIPANT),
+
+    /**
+     * 协调者告知参与者后续不要参加工作了.
+     * 通常情况下，认为参与者状态不稳定.
+     * @param COORDINATOR
+     */
+    NO_ACK_DOWN(Role.COORDINATOR)
+
+    ;
 
     /**
      * who send the common.
