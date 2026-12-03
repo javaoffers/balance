@@ -83,7 +83,8 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
 
     @Override
     public void finishRunning(AbstractBalanceServer balanceServer) {
-        JobBalanceMetaInfo balanceMetaInfo = (JobBalanceMetaInfo)balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
+        BalanceServerConfiguration balanceServerConfiguration = balanceServer.getBalanceServerConfiguration();
+        JobBalanceMetaInfo balanceMetaInfo = (JobBalanceMetaInfo)balanceServerConfiguration.getBalanceMetaInfo();
         balanceMetaInfo.setLastDoneDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Set<Integer> lastFailShardingIds = coordinatorMetaInfo.getLastFailShardingIds();
@@ -106,8 +107,26 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                             failParticipant.merge(lastPartitionsDesignation.get(failShardingNum), 1, Integer::sum);
                         }
                     }
-                    //剔除已经下线的和多次失败的。避免内存泄露
-                    
+                    //剔除已经下线的。避免内存泄露
+                    for(String onlinePId : onlineParticipantIds.keySet()){
+                        if(!failParticipant.containsKey(onlinePId)){
+                            failParticipant.remove(onlinePId);
+                        }
+                    }
+                    //移除异常的
+                    HashSet<String> copy = new HashSet<String>(failParticipant.keySet());
+                    Map<String,  List<Integer>> removed = new HashMap<>();
+                    for(String failPId: copy){
+                        if(failParticipant.get(failPId) > balanceServerConfiguration.getParticipantFailCount()){
+                            failParticipant.remove(failPId);
+                            removed.put(failPId, Collections.emptyList());
+                        }
+                    }
+                    if(!removed.isEmpty()){
+                        BroadcastInfo broadcastInfo = new BroadcastInfo(coordinatorMetaInfo.getCoordinatorId(),
+                                                         removed, Command.NO_ACK_DOWN, balanceServer.getNextSeq());
+                        noAckBroadcast(balanceServer, broadcastInfo);
+                    }
                 }
             }
             this.balanceJob.done();

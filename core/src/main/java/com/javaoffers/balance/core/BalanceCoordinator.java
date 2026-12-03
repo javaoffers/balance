@@ -96,6 +96,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
 
     @Override
     public void noAckBroadcast(AbstractBalanceServer balanceServer, Broadcast broadcastInfo) {
+        //noAck 广播，不参与lastBroadcast. 属于一种特殊的广播. 不关心是否成功.
         balanceServer.updateCoordinator(consumer.apply(broadcastInfo).toString());
     }
 

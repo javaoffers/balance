@@ -20,7 +20,7 @@ public class BroadcastInfo implements Broadcast<Map<String,List<Integer>>>{
      * Broadcast segment information.
      * key: participantId, value: shardingId
      */
-    private Map<String,List<Integer>> broadcastPartitions;
+    private Map<String, List<Integer>> broadcastPartitions;
 
     /**
      * Broadcast commands

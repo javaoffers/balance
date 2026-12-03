@@ -70,6 +70,11 @@ public class BalanceServerConfiguration {
      */
     private int waitDoneCount ;
 
+    /**
+     * 达到此值，参与者将会自动退出. 任务参与者的状态是有问题的.
+     */
+    private int participantFailCount = 2;
+
     //BalanceServerConfiguration
     public  BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,
                                       String coordinatorId, String participantId,
@@ -192,4 +197,13 @@ public class BalanceServerConfiguration {
     public void setNameSpace(String nameSpace) {
         this.nameSpace = nameSpace;
     }
+
+    public int getParticipantFailCount() {
+        return participantFailCount;
+    }
+
+    public void setParticipantFailCount(int participantFailCount) {
+        this.participantFailCount = participantFailCount;
+    }
+
 }
