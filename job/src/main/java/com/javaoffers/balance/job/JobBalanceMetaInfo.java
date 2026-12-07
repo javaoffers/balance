@@ -3,7 +3,7 @@ package com.javaoffers.balance.job;
 import com.javaoffers.balance.core.BalanceMetaInfo;
 
 public class JobBalanceMetaInfo extends BalanceMetaInfo {
-    private String cronExpression;
+    private volatile String cronExpression;
     private String lastDoneDateTime;
     private boolean success;
 

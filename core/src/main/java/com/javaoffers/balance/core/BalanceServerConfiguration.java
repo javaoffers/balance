@@ -75,6 +75,11 @@ public class BalanceServerConfiguration {
      */
     private int participantFailCount = 2;
 
+    /**
+     * 监听/balance-server/xx
+     */
+    private AbstractServerListener serverListener;
+
     //BalanceServerConfiguration
     public  BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,
                                       String coordinatorId, String participantId,
@@ -204,6 +209,14 @@ public class BalanceServerConfiguration {
 
     public void setParticipantFailCount(int participantFailCount) {
         this.participantFailCount = participantFailCount;
+    }
+
+    public void setServerListener(AbstractServerListener serverListener){
+        this.serverListener = serverListener;
+    }
+
+    public AbstractServerListener getBalanceServerListener(){
+        return this.serverListener;
     }
 
 }

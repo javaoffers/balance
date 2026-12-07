@@ -120,6 +120,8 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                         if(failParticipant.get(failPId) > balanceServerConfiguration.getParticipantFailCount()){
                             failParticipant.remove(failPId);
                             removed.put(failPId, Collections.emptyList());
+                            //线上移出异常的
+                            onlineParticipantIds.remove(failPId);
                         }
                     }
                     if(!removed.isEmpty()){

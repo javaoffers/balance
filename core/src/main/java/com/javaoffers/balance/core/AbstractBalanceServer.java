@@ -101,6 +101,11 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      */
     private volatile boolean start;
 
+    /**
+     * 开始监听.
+     */
+    private volatile boolean startServerListener;
+
     public AbstractBalanceServer(BalanceServerConfiguration balanceServerConfiguration) {
         this.balanceServerConfiguration = balanceServerConfiguration;
     }
@@ -137,6 +142,11 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
             tryAsParticipant();
             //listen Coordinator
             listenerCoordinator(this.balanceServerConfiguration.getCoordinatorListener());
+        }
+
+        if(!startServerListener){
+            startServerListener = false;
+            listenerServer();
         }
 
         //Initiate final consistency checks
@@ -211,14 +221,13 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
             return false;
         }
 
-
     }
 
 
     @Override
     public boolean createBalance(String nameSpace, String balanceId, String data) {
         // /balance-server/balanceId-xx
-        this.balanceNameSpace = BALANCE_SERVER + balanceId;
+        this.balanceNameSpace = nameSpace + BALANCE_SERVER + balanceId;
         //create /balance-server/balanceId-xx/coordinator
         this.coordinatorNameSpace = this.balanceNameSpace + "/"+ COORDINATOR_S;
         //create /balance-server/balanceId-xx/participants
@@ -417,6 +426,5 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @param participantId participantId-xx
      */
     public abstract void createParticipantNameSpace(String participantId);
-
 
 }

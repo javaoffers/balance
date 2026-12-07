@@ -1,6 +1,7 @@
 package com.javaoffers.balance.job;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
+import com.javaoffers.balance.core.BalanceMetaInfo;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
 import org.quartz.*;
 import org.quartz.impl.StdSchedulerFactory;
@@ -40,5 +41,15 @@ public class CronJobManager extends JobManager  {
 
     public String getCronExpression() {
         return cronExpression;
+    }
+
+    public void resetExpression(String exp) {
+        this.cronExpression = exp;
+        this.getBalanceServer().work(new BalanceJobConfigTask(this.getBalanceServer(), this));
+    }
+
+    public void addJobConfigListener(CronJobSchedule cronJobSchedule){
+        BalanceServerConfiguration configuration = this.getBalanceServer().getBalanceServerConfiguration();
+        configuration.setServerListener(new JobServerListener(cronJobSchedule));
     }
 }

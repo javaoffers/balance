@@ -37,6 +37,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     private volatile NodeCache nodeCache;
 
+    private volatile NodeCache rootCache;
+
     private AtomicInteger hookState = new AtomicInteger(0);
 
     public ZookeeperBalanceServer(String balanceServiceName, CuratorFramework curatorFramework,
@@ -406,5 +408,32 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     public boolean checkExists(String pathId) throws Exception {
         return this.curatorFramework.checkExists().forPath(pathId) != null;
+    }
+
+    @Override
+    public void listenerServer() {
+        BalanceServerConfiguration configuration = this.getBalanceServerConfiguration();
+        AbstractServerListener listener = configuration.getBalanceServerListener();
+        if(listener == null){
+            return;
+        }
+        String balanceNameSpace = this.getBalanceNameSpace();
+        rootCache = new NodeCache(curatorFramework, balanceNameSpace, false);
+        rootCache.getListenable().addListener(() -> {
+            ChildData data = rootCache.getCurrentData();
+            if (data != null) {
+                String info = new String(data.getData());
+                if ("".equals(info)) {
+                    return;
+                }
+                BalanceMetaInfo broadcastInfo = (BalanceMetaInfo)GsonUtils.gson.fromJson(info, listener.metaClass());
+                listener.notify(broadcastInfo);
+            }
+        });
+        try {
+            rootCache.start(false);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

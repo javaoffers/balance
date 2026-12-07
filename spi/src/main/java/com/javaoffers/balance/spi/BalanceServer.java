@@ -96,6 +96,12 @@ public interface BalanceServer<T> {
     void listenerCoordinator(CoordinatorListener<?> coordinatorListener);
 
     /**
+     * 监听 server.
+     * 全局只执行一次.
+     */
+    void listenerServer();
+
+    /**
      * when reset server
      */
     void cleanAllListener();

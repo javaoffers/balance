@@ -37,6 +37,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     private volatile NodeCache nodeCache;
 
+    private volatile NodeCache rootCache;
+
     private AtomicInteger hookState = new AtomicInteger(0);
 
     public ZookeeperBalanceServer(String balanceServiceName, CuratorFramework curatorFramework,
@@ -45,11 +47,11 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                                   BalanceCoordinator balanceCoordinator,
                                   BalanceParticipant balanceParticipant) {
         super(new BalanceServerConfiguration(shardingNum,
-                balanceServiceName,
-                balanceServiceName, id, id,
-                (CoordinatorListener) new CoordinatorListenerImpl(),
-                (ParticipantListener) new ParticipantListenerImpl(),
-                balanceCoordinator, balanceParticipant, 10));
+                                             balanceServiceName,
+                                             balanceServiceName, id, id,
+                                             (CoordinatorListener) new CoordinatorListenerImpl(),
+                                             (ParticipantListener) new ParticipantListenerImpl(),
+                                             balanceCoordinator, balanceParticipant, 10));
         this.curatorFramework = curatorFramework;
         if (this.curatorFramework.getState() != CuratorFrameworkState.STARTED) {
             throw new IllegalArgumentException("CuratorFrameworkState is not started");
@@ -59,7 +61,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             //
             this.digest = "host:" + id;;
             ACL digestAcl = new ACL(ZooDefs.Perms.ALL, new Id("digest",
-                    DigestAuthenticationProvider.generateDigest(this.digest)));
+                                                              DigestAuthenticationProvider.generateDigest(this.digest)));
             acls.add(digestAcl);
 
             // 规则2: 其他所有人（world:anyone）只有读权限
@@ -73,8 +75,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         this.curatorFramework.getConnectionStateListenable().addListener((cf, cs) -> {
             if (cs == ConnectionState.RECONNECTED) {
                 try {
-                    System.out.println("重新连接");
                     //重新连接是，新的会话对象要重新认证.
+                    System.out.println("重新连接");
                     this.curatorFramework.getZookeeperClient().getZooKeeper().addAuthInfo("digest", this.digest.getBytes());
                 } catch (Exception e) {
                     throw new RuntimeException(e);
@@ -120,8 +122,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         try {
             if (!checkExists(balanceId)) {
                 this.curatorFramework.create().creatingParentsIfNeeded()
-                        .withMode(CreateMode.PERSISTENT)
-                        .forPath(balanceId, data.getBytes());
+                    .withMode(CreateMode.PERSISTENT)
+                    .forPath(balanceId, data.getBytes());
             }
         } catch (KeeperException.NodeExistsException existsException) {
 
@@ -137,8 +139,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             this.curatorFramework.getData().storingStatIn(stat).forPath(balanceId);
             int currentVersion = stat.getVersion();
             curatorFramework.setData()
-                    .withVersion(currentVersion)
-                    .forPath(balanceId, data.getBytes());
+                .withVersion(currentVersion)
+                .forPath(balanceId, data.getBytes());
         } catch (Exception e) {
             if(e instanceof KeeperException.BadVersionException) {
                 //ignore
@@ -174,7 +176,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             }
 
             String s = this.curatorFramework.create().creatingParentsIfNeeded().withMode(CreateMode.EPHEMERAL)
-                    .withACL(this.acls).forPath(coordinatorNameSpace, data.getBytes());
+                .withACL(this.acls).forPath(coordinatorNameSpace, data.getBytes());
             System.out.println("createCoordinator : " + s);
             return true;
         } catch (KeeperException.NodeExistsException existsException) {
@@ -201,8 +203,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     @Override
     public boolean updateCoordinator(String coordinatorNameSpace, String data) {
         System.out.println("广播数据："
-                + this.getBalanceServerConfiguration().getCoordinatorId()
-                + ":" + data);
+                           + this.getBalanceServerConfiguration().getCoordinatorId()
+                           + ":" + data);
         try {
             this.curatorFramework.setData().forPath(coordinatorNameSpace, data.getBytes());
             return true;
@@ -236,7 +238,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         try {
             if (!checkExists(participantId)) {
                 this.curatorFramework.create().creatingParentsIfNeeded()
-                        .withMode(CreateMode.EPHEMERAL).forPath(participantId, data.getBytes());
+                    .withMode(CreateMode.EPHEMERAL).forPath(participantId, data.getBytes());
             }
             return true;
         } catch (KeeperException.NodeExistsException existsException) {
@@ -406,5 +408,32 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     public boolean checkExists(String pathId) throws Exception {
         return this.curatorFramework.checkExists().forPath(pathId) != null;
+    }
+
+    @Override
+    public void listenerServer() {
+        BalanceServerConfiguration configuration = this.getBalanceServerConfiguration();
+        AbstractServerListener listener = configuration.getBalanceServerListener();
+        if(listener == null){
+            return;
+        }
+        String balanceNameSpace = this.getBalanceNameSpace();
+        rootCache = new NodeCache(curatorFramework, balanceNameSpace, false);
+        rootCache.getListenable().addListener(() -> {
+            ChildData data = rootCache.getCurrentData();
+            if (data != null) {
+                String info = new String(data.getData());
+                if ("".equals(info)) {
+                    return;
+                }
+                BalanceMetaInfo broadcastInfo = (BalanceMetaInfo)GsonUtils.gson.fromJson(info, listener.metaClass());
+                listener.notify(broadcastInfo);
+            }
+        });
+        try {
+            rootCache.start(false);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

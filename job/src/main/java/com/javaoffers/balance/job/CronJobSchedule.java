@@ -26,7 +26,8 @@ public class CronJobSchedule {
      * @param cjm
      */
     public void addCronJobManager(CronJobManager cjm) {
-        cronJobManager.put(cjm.getBalanceJob().getClass().getName(), cjm);
+        cjm.addJobConfigListener(this);
+        cronJobManager.put(cjm.getBalanceServer().getBalanceServerConfiguration().getBalanceName(), cjm);
     }
 
     /**
@@ -65,9 +66,9 @@ public class CronJobSchedule {
      * @param exp
      * @throws Exception
      */
-    public void reset(BalanceJob balanceJob, String exp) throws Exception {
+    public void reset(BalanceJob balanceJob, String jobName, String exp) throws Exception {
         String name = balanceJob.getClass().getName();
-        CronJobManager cjm = cronJobManager.get(name);
+        CronJobManager cjm = cronJobManager.get(jobName);
         if (cjm == null) {
             throw new IllegalArgumentException("CronJobManager not found for: " + name);
         }
@@ -82,8 +83,12 @@ public class CronJobSchedule {
                 .withSchedule(CronScheduleBuilder.cronSchedule(exp))
                 .build();
         scheduler.rescheduleJob(oldKey, newTrigger);
+        cjm.resetExpression(exp);
     }
 
+    public Map<String, CronJobManager> getCronJobManager(){
+        return cronJobManager;
+    }
 
 
     public static class JOB implements Job {
@@ -95,4 +100,6 @@ public class CronJobSchedule {
             cronJobManager.get(key.getName()).schedule();
         }
     }
+
+
 }
