@@ -3,7 +3,7 @@ package com.javaoffers.balance.job;
 import com.javaoffers.balance.core.AbstractServerListener;
 import com.javaoffers.balance.core.utils.GsonUtils;
 
-public class JobServerListener extends AbstractServerListener<JobBalanceMetaInfo>{
+public class JobServerListener extends AbstractServerListener<JobBalanceConfig>{
 
     private CronJobSchedule cronJobSchedule;
 
@@ -12,7 +12,7 @@ public class JobServerListener extends AbstractServerListener<JobBalanceMetaInfo
     }
 
     @Override
-    public void notify(JobBalanceMetaInfo t) {
+    public void notify(JobBalanceConfig t) {
         System.out.println("job notify : "+ GsonUtils.toJson(t));
         String jobName = t.getBalanceName();
         CronJobManager cronJobManager = cronJobSchedule.getCronJobManager().get(jobName);
@@ -32,7 +32,7 @@ public class JobServerListener extends AbstractServerListener<JobBalanceMetaInfo
 
     @Override
     public Class metaClass() {
-        return JobBalanceMetaInfo.class;
+        return JobBalanceConfig.class;
     }
 
 }

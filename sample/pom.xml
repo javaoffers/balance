@@ -26,7 +26,7 @@
 
         <dependency>
             <groupId>com.javaoffers</groupId>
-            <artifactId>balance-zookeeper-34</artifactId>
+            <artifactId>balance-zookeeper</artifactId>
             <version>1.0-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>

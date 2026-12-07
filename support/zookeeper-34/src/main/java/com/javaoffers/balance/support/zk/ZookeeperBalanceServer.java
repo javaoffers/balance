@@ -151,6 +151,11 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     }
 
     @Override
+    public void casUpdateParticipantNameSpace(String participantSpace, String data) {
+        casUpdateParticipantNameSpace(participantSpace, data);
+    }
+
+    @Override
     public void createParticipantNameSpace(String participantId) {
         try {
             if (!checkExists(participantId)) {

@@ -33,10 +33,10 @@ public class CronJobManager extends JobManager  {
     private void init(AbstractBalanceServer abstractBalanceServer, String cronExpression) {
         this.cronExpression = cronExpression;
         BalanceServerConfiguration configuration = abstractBalanceServer.getBalanceServerConfiguration();
-        JobBalanceMetaInfo jobBalanceMetaInfo = new JobBalanceMetaInfo();
-        jobBalanceMetaInfo.setBalanceName(configuration.getBalanceName());
-        jobBalanceMetaInfo.setCronExpression(this.cronExpression);
-        configuration.setBalanceMetaInfo(jobBalanceMetaInfo);
+        JobBalanceConfig jobBalanceConfig = new JobBalanceConfig();
+        jobBalanceConfig.setBalanceName(configuration.getBalanceName());
+        jobBalanceConfig.setCronExpression(this.cronExpression);
+        configuration.setBalanceMetaInfo(jobBalanceConfig);
     }
 
     public String getCronExpression() {

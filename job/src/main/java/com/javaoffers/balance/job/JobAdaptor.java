@@ -40,6 +40,8 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
 
     private volatile Future<?> submit;
 
+    private volatile JobBalanceMetaInfo jobBalanceMetaInfo = new JobBalanceMetaInfo();
+
     //key: participantId. value: fail count
     private final Map<String, Integer> failParticipant = new HashMap<>();
 
@@ -50,7 +52,9 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         this.balanceJob = balanceJob;
         this.cid = balanceServer.getBalanceServerConfiguration().getCoordinatorId();
         this.pid = balanceServer.getBalanceServerConfiguration().getParticipantId();
+        BalanceMetaInfo balanceMetaInfo = balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
         this.jobManager = jobManager;
+        jobBalanceMetaInfo.setBalanceName(balanceMetaInfo.getBalanceName());
     }
 
     public void init() {
@@ -62,6 +66,9 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     @Override
     public void pendingBroadcast(AbstractBalanceServer balanceServer) throws BroadcastException {
         this.coordinator.pendingBroadcast(balanceServer);
+        JobBalanceConfig balanceMetaInfo = (JobBalanceConfig)balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
+        jobBalanceMetaInfo.setCronExpression(balanceMetaInfo.getCronExpression());
+
     }
 
     @Override
@@ -84,18 +91,18 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     @Override
     public void finishRunning(AbstractBalanceServer balanceServer) {
         BalanceServerConfiguration balanceServerConfiguration = balanceServer.getBalanceServerConfiguration();
-        JobBalanceMetaInfo balanceMetaInfo = (JobBalanceMetaInfo)balanceServerConfiguration.getBalanceMetaInfo();
-        balanceMetaInfo.setLastDoneDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        jobBalanceMetaInfo.setLastDoneDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Set<Integer> lastFailShardingIds = coordinatorMetaInfo.getLastFailShardingIds();
         try {
             if(!lastFailShardingIds.isEmpty()){
+                jobBalanceMetaInfo.incRecoupCount();
                 //注意：这里会占用着线程. 任务调度目前设计的是串的.
                 JobStatue job = this.balanceJob.recoup(new ArrayList<>(lastFailShardingIds));
                 if(!job.state){
                     List<Integer> failShardingNums = job.getFailShardingNums();
                     fail(failShardingNums, coordinatorMetaInfo);
-                    balanceMetaInfo.setSuccess(false);
+                    jobBalanceMetaInfo.setSuccess(false);
                     this.coordinator.failRunning(balanceServer);
                     return;
                 }else{
@@ -132,10 +139,10 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                 }
             }
             this.balanceJob.done();
-            balanceMetaInfo.setSuccess(true);
+            jobBalanceMetaInfo.setSuccess(true);
         }catch (Exception e){
             e.printStackTrace();
-            balanceMetaInfo.setSuccess(false);
+            jobBalanceMetaInfo.setSuccess(false);
             fail(lastFailShardingIds, coordinatorMetaInfo);
             this.coordinator.failRunning(balanceServer);
             return;

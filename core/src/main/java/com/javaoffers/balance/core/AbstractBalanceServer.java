@@ -422,6 +422,13 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     public abstract void casUpdateBalanceNameSpace(String balanceId, String data);
 
     /**
+     * update /balance-server/balanceId-xx/participants
+     * @param participantSpace balanceId-xx
+     * @param data data
+     */
+    public abstract void casUpdateParticipantNameSpace(String participantSpace, String data);
+
+    /**
      * create /balance-server/balanceId-xx/participants
      * @param participantId participantId-xx
      */
