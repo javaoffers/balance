@@ -134,25 +134,13 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     @Override
     public void casUpdateBalanceNameSpace(String balanceId, String data) {
-        try {
-            Stat stat = new Stat();
-            this.curatorFramework.getData().storingStatIn(stat).forPath(balanceId);
-            int currentVersion = stat.getVersion();
-            curatorFramework.setData()
-                .withVersion(currentVersion)
-                .forPath(balanceId, data.getBytes());
-        } catch (Exception e) {
-            if(e instanceof KeeperException.BadVersionException) {
-                //ignore
-                return;
-            }
-            throw new RuntimeException(e);
-        }
+        casUpdateNameSpace(balanceId, data);
     }
+
 
     @Override
     public void casUpdateParticipantNameSpace(String participantSpace, String data) {
-        casUpdateBalanceNameSpace(participantSpace, data);
+        casUpdateNameSpace(participantSpace, data);
     }
 
     @Override
@@ -438,6 +426,23 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         try {
             rootCache.start(false);
         } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void casUpdateNameSpace(String balanceId, String data) {
+        try {
+            Stat stat = new Stat();
+            this.curatorFramework.getData().storingStatIn(stat).forPath(balanceId);
+            int currentVersion = stat.getVersion();
+            curatorFramework.setData()
+                    .withVersion(currentVersion)
+                    .forPath(balanceId, data.getBytes());
+        } catch (Exception e) {
+            if(e instanceof KeeperException.BadVersionException) {
+                //ignore
+                return;
+            }
             throw new RuntimeException(e);
         }
     }

@@ -101,10 +101,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
     }
 
     @Override
-    public void finishRunning(AbstractBalanceServer balanceServer) {
-        BalanceMetaInfo balanceMetaInfo = balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
-        balanceServer.casUpdateParticipantNameSpace(balanceServer.getParticipantNameSpace(), GsonUtils.toJson(balanceMetaInfo));
-    }
+    public void finishRunning(AbstractBalanceServer balanceServer) {}
 
     @Override
     public void failRunning(AbstractBalanceServer balanceServer) {

@@ -23,8 +23,7 @@ public class JobServerListener extends AbstractServerListener<JobBalanceConfig>{
             return;
         }
         try{
-            BalanceJob balanceJob = cronJobManager.getBalanceJob();
-            cronJobSchedule.reset(balanceJob, jobName, t.getCronExpression());
+            cronJobManager.getBalanceServer().work(new BalanceJobConfigTask(cronJobManager.getBalanceServer(), cronJobSchedule,t));
         }catch(Exception e){
             e.printStackTrace();
         }

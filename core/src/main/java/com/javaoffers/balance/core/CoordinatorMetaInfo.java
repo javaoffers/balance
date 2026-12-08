@@ -117,6 +117,10 @@ public class CoordinatorMetaInfo {
         return Collections.unmodifiableMap(onlineParticipantIds);
     }
 
+    public void onlyDeleteOnlineParticipantId(String participantId){
+        this.onlineParticipantIds.remove(participantId);
+    }
+
     //一致性检查的的时候会调用此方法. 重置在线参与者信息
     public void setOnlineParticipantIds(Map<String, Command> onlineParticipantIds) {
         this.onlineParticipantIds = onlineParticipantIds;

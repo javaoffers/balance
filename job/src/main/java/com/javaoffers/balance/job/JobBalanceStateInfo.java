@@ -1,16 +1,20 @@
 package com.javaoffers.balance.job;
 
-import com.javaoffers.balance.core.BalanceMetaInfo;
-
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.concurrent.atomic.AtomicLong;
 
-public class JobBalanceMetaInfo extends JobBalanceConfig {
+public class JobBalanceStateInfo extends JobBalanceConfig {
 
+    private String lastStartDateTime;
     private String lastDoneDateTime;
     private boolean success;
     private AtomicLong successCount = new AtomicLong(0);
     private AtomicLong failCount = new AtomicLong(0);
     private AtomicLong recoupCount = new AtomicLong(0);
+    private String lastError ;
+    private String lastErrorDateTime;
 
     public String getLastDoneDateTime() {
         return lastDoneDateTime;
@@ -18,6 +22,10 @@ public class JobBalanceMetaInfo extends JobBalanceConfig {
 
     public void setLastDoneDateTime(String lastDoneDateTime) {
         this.lastDoneDateTime = lastDoneDateTime;
+    }
+
+    public void setLastStartDateTime(String lastStartDateTime) {
+        this.lastStartDateTime = lastStartDateTime;
     }
 
     public boolean isSuccess() {
@@ -35,6 +43,11 @@ public class JobBalanceMetaInfo extends JobBalanceConfig {
         }else {
             this.failCount.incrementAndGet();
         }
+    }
+
+    public void setLastError(String lastError) {
+        this.lastError = lastError;
+        this.lastErrorDateTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
     }
 
 }

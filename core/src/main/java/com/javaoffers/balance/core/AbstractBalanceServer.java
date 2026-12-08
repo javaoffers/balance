@@ -145,7 +145,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         }
 
         if(!startServerListener){
-            startServerListener = false;
+            startServerListener = true;
             listenerServer();
         }
 

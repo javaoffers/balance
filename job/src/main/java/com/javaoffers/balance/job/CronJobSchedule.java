@@ -6,6 +6,7 @@ import org.quartz.impl.StdSchedulerFactory;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 统一收口。做调度的入口
@@ -21,6 +22,8 @@ public class CronJobSchedule {
 
     public CronJobSchedule() throws SchedulerException {}
 
+    private final AtomicBoolean start = new AtomicBoolean(false);
+
     /**
      * 添加job
      * @param cjm
@@ -30,34 +33,42 @@ public class CronJobSchedule {
         cronJobManager.put(cjm.getBalanceServer().getBalanceServerConfiguration().getBalanceName(), cjm);
     }
 
+    public boolean isStart() {
+        return start.get();
+    }
+
     /**
      * 开始调度.
      * @throws Exception
      */
     public synchronized void start() throws Exception {
-        scheduler.clear();
-        cronJobManager.forEach((jobKey, jobManager) -> {
-            try {
-                jobManager.fire();
-                String jobName = jobManager.getBalanceJob().getClass().getName();
-                // 调度
-                AbstractBalanceServer balanceServer = jobManager.getBalanceServer();
-                String balanceName = balanceServer.getBalanceServerConfiguration().getBalanceName();
+        if(!isStart()) {
+            scheduler.clear();
+            cronJobManager.forEach((jobKey, jobManager) -> {
+                try {
+                    jobManager.fire();
+                    String jobName = jobManager.getBalanceJob().getClass().getName();
+                    // 调度
+                    AbstractBalanceServer balanceServer = jobManager.getBalanceServer();
+                    String balanceName = balanceServer.getBalanceServerConfiguration().getBalanceName();
 
-                JobDetail job = JobBuilder.newJob(JOB.class)
-                        .withIdentity(jobKey, jobName).build();
+                    JobDetail job = JobBuilder.newJob(JOB.class)
+                            .withIdentity(jobKey, jobName).build();
 
-                Trigger trigger = TriggerBuilder.newTrigger()
-                        .withIdentity("Trigger:" + balanceName, jobName)
-                        .withSchedule(CronScheduleBuilder.cronSchedule(jobManager.getCronExpression())) // 每分钟
-                        .build();
+                    Trigger trigger = TriggerBuilder.newTrigger()
+                            .withIdentity("Trigger:" + balanceName, jobName)
+                            .withSchedule(CronScheduleBuilder.cronSchedule(jobManager.getCronExpression())) // 每分钟
+                            .build();
 
-                scheduler.scheduleJob(job, trigger);
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-        });
-        scheduler.start();
+                    scheduler.scheduleJob(job, trigger);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            });
+            scheduler.start();
+            start.compareAndSet(false, true);
+        }
+
     }
 
     /**

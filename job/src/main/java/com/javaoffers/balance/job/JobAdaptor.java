@@ -1,21 +1,17 @@
 package com.javaoffers.balance.job;
 
 import com.javaoffers.balance.core.*;
-import com.javaoffers.balance.core.task.coordinator.RunningBroadcastTask;
-import com.javaoffers.balance.spi.BalanceServer;
+import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Broadcast;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.exception.BroadcastException;
 import com.javaoffers.balance.spi.role.Coordinator;
 import com.javaoffers.balance.spi.role.Participant;
-import com.javaoffers.balance.spi.role.Role;
 
-import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
-import java.util.function.Consumer;
 
 /**
  * desc.
@@ -40,7 +36,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
 
     private volatile Future<?> submit;
 
-    private volatile JobBalanceMetaInfo jobBalanceMetaInfo = new JobBalanceMetaInfo();
+    private volatile JobBalanceStateInfo jobBalanceStateInfo = new JobBalanceStateInfo();
 
     //key: participantId. value: fail count
     private final Map<String, Integer> failParticipant = new HashMap<>();
@@ -54,7 +50,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         this.pid = balanceServer.getBalanceServerConfiguration().getParticipantId();
         BalanceMetaInfo balanceMetaInfo = balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
         this.jobManager = jobManager;
-        jobBalanceMetaInfo.setBalanceName(balanceMetaInfo.getBalanceName());
+        jobBalanceStateInfo.setBalanceName(balanceMetaInfo.getBalanceName());
     }
 
     public void init() {
@@ -67,7 +63,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     public void pendingBroadcast(AbstractBalanceServer balanceServer) throws BroadcastException {
         this.coordinator.pendingBroadcast(balanceServer);
         JobBalanceConfig balanceMetaInfo = (JobBalanceConfig)balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
-        jobBalanceMetaInfo.setCronExpression(balanceMetaInfo.getCronExpression());
+        jobBalanceStateInfo.setCronExpression(balanceMetaInfo.getCronExpression());
 
     }
 
@@ -86,23 +82,24 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         this.balanceJob.prepare(shardingNum);
         this.coordinator.runningBroadcast(balanceServer);
         System.out.println("开始广播调度");
+        jobBalanceStateInfo.setLastStartDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
     }
 
     @Override
     public void finishRunning(AbstractBalanceServer balanceServer) {
         BalanceServerConfiguration balanceServerConfiguration = balanceServer.getBalanceServerConfiguration();
-        jobBalanceMetaInfo.setLastDoneDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        jobBalanceStateInfo.setLastDoneDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Set<Integer> lastFailShardingIds = coordinatorMetaInfo.getLastFailShardingIds();
         try {
             if(!lastFailShardingIds.isEmpty()){
-                jobBalanceMetaInfo.incRecoupCount();
+                jobBalanceStateInfo.incRecoupCount();
                 //注意：这里会占用着线程. 任务调度目前设计的是串的.
                 JobStatue job = this.balanceJob.recoup(new ArrayList<>(lastFailShardingIds));
                 if(!job.state){
                     List<Integer> failShardingNums = job.getFailShardingNums();
                     fail(failShardingNums, coordinatorMetaInfo);
-                    jobBalanceMetaInfo.setSuccess(false);
+                    jobBalanceStateInfo.setSuccess(false);
                     this.coordinator.failRunning(balanceServer);
                     return;
                 }else{
@@ -128,7 +125,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                             failParticipant.remove(failPId);
                             removed.put(failPId, Collections.emptyList());
                             //线上移出异常的
-                            onlineParticipantIds.remove(failPId);
+                            coordinatorMetaInfo.onlyDeleteOnlineParticipantId(failPId);
                         }
                     }
                     if(!removed.isEmpty()){
@@ -139,18 +136,22 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                 }
             }
             this.balanceJob.done();
-            jobBalanceMetaInfo.setSuccess(true);
+            jobBalanceStateInfo.setSuccess(true);
         }catch (Exception e){
             e.printStackTrace();
-            jobBalanceMetaInfo.setSuccess(false);
+            jobBalanceStateInfo.setSuccess(false);
+            jobBalanceStateInfo.setLastError(e.getMessage());
             fail(lastFailShardingIds, coordinatorMetaInfo);
             this.coordinator.failRunning(balanceServer);
             return;
         }finally {
             //clean
             coordinatorMetaInfo.setLastFailShardingIds(new HashMap<>());
+            this.balanceServer.casUpdateParticipantNameSpace(this.balanceServer.getParticipantNameSpace(),
+                    GsonUtils.toJson(this.jobBalanceStateInfo));
         }
         this.coordinator.finishRunning(balanceServer);
+
     }
 
     private void fail(Collection<Integer> failShardingNums, CoordinatorMetaInfo coordinatorMetaInfo) {

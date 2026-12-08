@@ -45,7 +45,6 @@ public class CronJobManager extends JobManager  {
 
     public void resetExpression(String exp) {
         this.cronExpression = exp;
-        this.getBalanceServer().work(new BalanceJobConfigTask(this.getBalanceServer(), this));
     }
 
     public void addJobConfigListener(CronJobSchedule cronJobSchedule){
