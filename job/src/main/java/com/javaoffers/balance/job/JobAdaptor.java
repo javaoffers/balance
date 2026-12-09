@@ -1,6 +1,7 @@
 package com.javaoffers.balance.job;
 
 import com.javaoffers.balance.core.*;
+import com.javaoffers.balance.core.task.coordinator.PendingBroadcastTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Broadcast;
 import com.javaoffers.balance.spi.Command;
@@ -12,6 +13,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * desc.
@@ -36,10 +38,12 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
 
     private volatile Future<?> submit;
 
-    private volatile JobBalanceStateInfo jobBalanceStateInfo = new JobBalanceStateInfo();
+    private final JobBalanceStateInfo jobBalanceStateInfo = new JobBalanceStateInfo();
 
     //key: participantId. value: fail count
     private final Map<String, Integer> failParticipant = new HashMap<>();
+
+    private volatile String curJobId;
 
     public JobAdaptor(AbstractBalanceServer balanceServer, BalanceJob balanceJob, JobManager jobManager) {
         this.balanceServer = balanceServer;
@@ -79,9 +83,12 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         if(shardingNum < 0){
             shardingNum = balanceServer.getCoordinatorMetaInfo().getLastBroadcastPartitionIds().size() * shardingNum * -1;
         }
-        this.balanceJob.prepare(shardingNum);
+        curJobId = UUID.randomUUID().toString();
+        this.balanceJob.prepare(curJobId, shardingNum);
+        balanceServer.getCoordinatorMetaInfo().setExtObj(curJobId);
         this.coordinator.runningBroadcast(balanceServer);
         System.out.println("开始广播调度");
+        jobBalanceStateInfo.setLastJobId(curJobId);
         jobBalanceStateInfo.setLastStartDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
     }
 
@@ -95,7 +102,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
             if(!lastFailShardingIds.isEmpty()){
                 jobBalanceStateInfo.incRecoupCount();
                 //注意：这里会占用着线程. 任务调度目前设计的是串的.
-                JobStatue job = this.balanceJob.recoup(new ArrayList<>(lastFailShardingIds));
+                JobStatue job = this.balanceJob.recoup(curJobId, new ArrayList<>(lastFailShardingIds));
                 if(!job.state){
                     List<Integer> failShardingNums = job.getFailShardingNums();
                     fail(failShardingNums, coordinatorMetaInfo);
@@ -124,8 +131,6 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                         if(failParticipant.get(failPId) > balanceServerConfiguration.getParticipantFailCount()){
                             failParticipant.remove(failPId);
                             removed.put(failPId, Collections.emptyList());
-                            //线上移出异常的
-                            coordinatorMetaInfo.onlyDeleteOnlineParticipantId(failPId);
                         }
                     }
                     if(!removed.isEmpty()){
@@ -135,7 +140,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                     }
                 }
             }
-            this.balanceJob.done();
+            this.balanceJob.done(curJobId);
             jobBalanceStateInfo.setSuccess(true);
         }catch (Exception e){
             e.printStackTrace();
@@ -163,7 +168,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         for(Integer shardingId : failShardingNums){
             failInfo.put(shardingId, coordinatorMetaInfo.getLastFailShardingParticipantId(shardingId));
         }
-        this.balanceJob.fail(failInfo);
+        this.balanceJob.fail(curJobId, failInfo);
     }
 
     @Override
@@ -187,12 +192,13 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         Command accept = this.participant.accept(broadcast);
         if(accept == Command.RUNNING_STARTED){
             //开始执行任务
+            String jobId = broadcast.getExtObj();
             List<Integer> list = this.balanceServer.getParticipantMetaInfo().getShardingNums();
             ExecutorService executorService = this.jobManager.getExecutorService();
             this.submit = executorService.submit(() -> {
                 JobStatue job = null;
                 try {
-                    job = this.balanceJob.job(list);
+                    job = this.balanceJob.job(jobId, list);
                 }catch (Exception e){
                     e.printStackTrace();
                     job = JobStatue.fail(list);

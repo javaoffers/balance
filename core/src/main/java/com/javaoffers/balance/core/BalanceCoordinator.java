@@ -90,6 +90,7 @@ public abstract class BalanceCoordinator implements Coordinator<AbstractBalanceS
         coordinatorMetaInfo.setLastBroadcastCommand(Command.RUNNING);
         coordinatorMetaInfo.setLastBroadcastSeq(broadcastInfo.getSeq());
         coordinatorMetaInfo.setLastFailShardingIds(new HashMap<>());
+        broadcastInfo.setExtObj(coordinatorMetaInfo.getExtObj());
         log.info("running info : {}", broadcastInfo);
         balanceServer.updateCoordinator(consumer.apply(broadcastInfo).toString());
     }

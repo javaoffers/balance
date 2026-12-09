@@ -85,6 +85,8 @@ public class ParticipantAckTask extends ParticipantTask {
                 participantMetaInfo.setCommand(command);
                 participantMetaInfo.setSeq(broadcastInfo.getSeq());
                 balanceServer.updateParticipant(participantMetaInfo.toString());
+                //下线. 协调者会感知，并且重新分片执行调度.
+                balanceServer.deleteParticipant(balanceServer.getParticipantId());
                 break;
             default:
                 log.info("ignore command : {}", GsonUtils.gson.toJson(this.broadcastInfo));

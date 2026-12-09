@@ -71,6 +71,10 @@ public class CoordinatorMetaInfo {
      */
     private volatile Map<Integer,String> lastFailShardingIds = new HashMap<>();
 
+    /**
+        * 扩展的信息
+        */
+    private String extObj;
 
     @Override
     public String toString() {
@@ -91,6 +95,14 @@ public class CoordinatorMetaInfo {
 
     public void setCoordinatorId(String coordinatorId) {
         this.coordinatorId = coordinatorId;
+    }
+
+    public void setExtObj(String extObj){
+        this.extObj = extObj;
+    }
+
+    public String getExtObj(){
+        return this.extObj;
     }
 
     public Map<Integer, String> getLastPartitionsDesignation() {

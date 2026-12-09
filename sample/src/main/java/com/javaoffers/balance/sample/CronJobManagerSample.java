@@ -49,8 +49,8 @@ public class CronJobManagerSample {
     public static class BalanceJobImpl implements BalanceJob {
 
         @Override
-        public void prepare(int shardingCount) {
-            System.out.println("BalanceJobImpl:执行 prepare ----->" + shardingCount +" : "+ new Date());
+        public void prepare(String id, int shardingCount) {
+            System.out.println(id+"BalanceJobImpl:执行 prepare ----->" + shardingCount +" : "+ new Date());
             try {
                 //模拟业务耗时
                 Thread.sleep(15000);
@@ -60,24 +60,24 @@ public class CronJobManagerSample {
         }
 
         @Override
-        public JobStatue job(List<Integer> shardingNum) {
-            System.out.println("BalanceJobImpl:执行job "+GsonUtils.toJson(shardingNum)  +" : "+ new Date());
+        public JobStatue job(String id,List<Integer> shardingNum) {
+            System.out.println(id+"BalanceJobImpl:执行job "+GsonUtils.toJson(shardingNum)  +" : "+ new Date());
             return JobStatue.done();
         }
 
         @Override
-        public JobStatue recoup(List<Integer> shardingNum) {
-            System.out.println("开始补偿 ： "+ GsonUtils.toJson(shardingNum));
+        public JobStatue recoup(String id, List<Integer> shardingNum) {
+            System.out.println(id+"开始补偿 ： "+ GsonUtils.toJson(shardingNum));
             return JobStatue.done();
         }
 
         @Override
-        public void done() {
-            System.out.println("BalanceJobImpl:执行done "+" : "+ new Date());
+        public void done(String id) {
+            System.out.println(id+"BalanceJobImpl:执行done "+" : "+ new Date());
         }
 
         @Override
-        public void fail(Map<Integer, String> failShardingNum) {
+        public void fail(String id, Map<Integer, String> failShardingNum) {
 
         }
     }
@@ -85,30 +85,30 @@ public class CronJobManagerSample {
     public static class BalanceJobImpl2 implements BalanceJob {
 
         @Override
-        public void prepare(int shardingCount) {
-            System.out.println("BalanceJobImpl2:执行 prepare start ----->" + shardingCount  +" : "+ new Date());
+        public void prepare(String id, int shardingCount) {
+            System.out.println(id+"BalanceJobImpl2:执行 prepare start ----->" + shardingCount  +" : "+ new Date());
             try {
                 //模拟业务耗时
                 Thread.sleep(15000);
-                System.out.println("BalanceJobImpl2:执行 prepare done----->" + shardingCount  +" : "+ new Date());
+                System.out.println(id+"BalanceJobImpl2:执行 prepare done----->" + shardingCount  +" : "+ new Date());
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
         }
 
         @Override
-        public JobStatue job(List<Integer> shardingNum) {
-            System.out.println("BalanceJobImpl2:执行job start "+GsonUtils.toJson(shardingNum)  +" : "+ new Date() );
+        public JobStatue job(String id, List<Integer> shardingNum) {
+            System.out.println(id+"BalanceJobImpl2:执行job start "+GsonUtils.toJson(shardingNum)  +" : "+ new Date() );
             try {
                 //模拟业务耗时. 跳过下次执行.
-                Thread.sleep(26000);
-                System.out.println("BalanceJobImpl2:执行job done"+GsonUtils.toJson(shardingNum)  +" : "+ new Date() );
+                Thread.sleep(20000);
+                System.out.println(id+"BalanceJobImpl2:执行job done"+GsonUtils.toJson(shardingNum)  +" : "+ new Date() );
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
             int i = ThreadLocalRandom.current().nextInt(10);
-            if(i<5){
-                System.out.println("失败分区："+shardingNum.get(0));
+            if(i<7){
+                System.out.println(id+"失败分区："+shardingNum.get(0));
                 ArrayList<Integer> objects = new ArrayList<>();
                 objects.add(shardingNum.get(0));
                 return JobStatue.fail(objects);
@@ -117,19 +117,19 @@ public class CronJobManagerSample {
         }
 
         @Override
-        public JobStatue recoup(List<Integer> shardingNum) {
-            System.out.println("开始补偿 ： "+ GsonUtils.toJson(shardingNum));
+        public JobStatue recoup(String id, List<Integer> shardingNum) {
+            System.out.println(id+"开始补偿 ： "+ GsonUtils.toJson(shardingNum));
             return JobStatue.done();
         }
 
         @Override
-        public void done() {
-            System.out.println("BalanceJobImpl2:执行done over" + " : "+ new Date() );
+        public void done(String id) {
+            System.out.println(id+"BalanceJobImpl2:执行done over" + " : "+ new Date() );
         }
 
         @Override
-        public void fail(Map<Integer, String> failShardingNum) {
-            System.out.println("BalanceJobImpl2:执行 fail over" + " : "+ new Date() );
+        public void fail(String id, Map<Integer, String> failShardingNum) {
+            System.out.println(id+"BalanceJobImpl2:执行 fail over" + " : "+ new Date() );
         }
 
 

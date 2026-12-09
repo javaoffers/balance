@@ -14,29 +14,29 @@ import java.util.Map;
  */
 public class PrintJobSample implements BalanceJob {
     @Override
-    public void prepare(int shardingCount) {
+    public void prepare(String id, int shardingCount) {
         System.out.println("prepare started, the shardingCount are :"+shardingCount);
     }
 
     @Override
-    public JobStatue job(List<Integer> shardingNum) {
+    public JobStatue job(String id,List<Integer> shardingNum) {
         System.out.println("分片ID为："+GsonUtils.gson.toJson(shardingNum));
         return JobStatue.done();
     }
 
     @Override
-    public JobStatue recoup(List<Integer> shardingNum) {
+    public JobStatue recoup(String id,List<Integer> shardingNum) {
         System.out.println("开始补偿 ： "+ GsonUtils.toJson(shardingNum));
         return JobStatue.done();
     }
 
     @Override
-    public void done() {
+    public void done(String id) {
 
     }
 
     @Override
-    public void fail(Map<Integer, String> failShardingNum) {
+    public void fail(String id, Map<Integer, String> failShardingNum) {
 
     }
 }

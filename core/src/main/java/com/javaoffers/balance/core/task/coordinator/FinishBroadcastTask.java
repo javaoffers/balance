@@ -23,7 +23,11 @@ public class FinishBroadcastTask extends CoordinatorTask {
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
             CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
-            if(finish == Command.FINISH_RUNNING_WORK_DONE){
+            //如果已经是最终状态了。就不允许重重执行。保证一次作业中，最终状态只能执行一次
+            if(finish == coordinatorMetaInfo.getLastBroadcastCommand()){
+                return;
+            }
+            if(finish == Command.FINISH_RUNNING_WORK_DONE ){
                 balanceServer.getBalanceServerConfiguration().getCoordinator().finishRunning(balanceServer);
             }else if (finish == Command.FAIL_RUNNING_WORK_DONE){
                 balanceServer.getBalanceServerConfiguration().getCoordinator().failRunning(balanceServer);

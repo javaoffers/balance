@@ -6,7 +6,7 @@ import java.util.Date;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class JobBalanceStateInfo extends JobBalanceConfig {
-
+    private String lastJobId;
     private String lastStartDateTime;
     private String lastDoneDateTime;
     private boolean success;
@@ -48,6 +48,10 @@ public class JobBalanceStateInfo extends JobBalanceConfig {
     public void setLastError(String lastError) {
         this.lastError = lastError;
         this.lastErrorDateTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
+    }
+
+    public void setLastJobId(String jobId){
+        this.lastJobId = jobId;
     }
 
 }
