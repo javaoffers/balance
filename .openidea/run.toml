@@ -1,0 +1,17 @@
+[[configurations]]
+id = "user:8b4665a31"
+name = "CronJobManagerSample (1)"
+kind = "application"
+command = "java"
+args = ["-cp", "${classpath}", "com.javaoffers.balance.sample.CronJobManagerSample"]
+module = "sample"
+debug-adapter = "java-debug"
+
+[[configurations]]
+id = "user:519509382"
+name = "CronJobManagerSample (2) "
+kind = "application"
+command = "java"
+args = ["-cp", "${classpath}", "com.javaoffers.balance.sample.CronJobManagerSample"]
+module = "sample"
+debug-adapter = "java-debug"

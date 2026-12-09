@@ -47,11 +47,11 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                                   BalanceCoordinator balanceCoordinator,
                                   BalanceParticipant balanceParticipant) {
         super(new BalanceServerConfiguration(shardingNum,
-                balanceServiceName,
-                balanceServiceName, id, id,
-                (CoordinatorListener) new CoordinatorListenerImpl(),
-                (ParticipantListener) new ParticipantListenerImpl(),
-                balanceCoordinator, balanceParticipant, 10));
+                                             balanceServiceName,
+                                             balanceServiceName, id, id,
+                                             (CoordinatorListener) new CoordinatorListenerImpl(),
+                                             (ParticipantListener) new ParticipantListenerImpl(),
+                                             balanceCoordinator, balanceParticipant, 10));
         this.curatorFramework = curatorFramework;
         if (this.curatorFramework.getState() != CuratorFrameworkState.STARTED) {
             throw new IllegalArgumentException("CuratorFrameworkState is not started");
@@ -61,7 +61,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             //
             this.digest = "host:" + id;;
             ACL digestAcl = new ACL(ZooDefs.Perms.ALL, new Id("digest",
-                    DigestAuthenticationProvider.generateDigest(this.digest)));
+                                                              DigestAuthenticationProvider.generateDigest(this.digest)));
             acls.add(digestAcl);
 
             // 规则2: 其他所有人（world:anyone）只有读权限
@@ -122,8 +122,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         try {
             if (!checkExists(balanceId)) {
                 this.curatorFramework.create().creatingParentsIfNeeded()
-                        .withMode(CreateMode.PERSISTENT)
-                        .forPath(balanceId, data.getBytes());
+                    .withMode(CreateMode.PERSISTENT)
+                    .forPath(balanceId, data.getBytes());
             }
         } catch (KeeperException.NodeExistsException existsException) {
 
@@ -134,25 +134,13 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
 
     @Override
     public void casUpdateBalanceNameSpace(String balanceId, String data) {
-        try {
-            Stat stat = new Stat();
-            this.curatorFramework.getData().storingStatIn(stat).forPath(balanceId);
-            int currentVersion = stat.getVersion();
-            curatorFramework.setData()
-                    .withVersion(currentVersion)
-                    .forPath(balanceId, data.getBytes());
-        } catch (Exception e) {
-            if(e instanceof KeeperException.BadVersionException) {
-                //ignore
-                return;
-            }
-            throw new RuntimeException(e);
-        }
+        casUpdateNameSpace(balanceId, data);
     }
+
 
     @Override
     public void casUpdateParticipantNameSpace(String participantSpace, String data) {
-        casUpdateParticipantNameSpace(participantSpace, data);
+        casUpdateNameSpace(participantSpace, data);
     }
 
     @Override
@@ -181,7 +169,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             }
 
             String s = this.curatorFramework.create().creatingParentsIfNeeded().withMode(CreateMode.EPHEMERAL)
-                    .withACL(this.acls).forPath(coordinatorNameSpace, data.getBytes());
+                .withACL(this.acls).forPath(coordinatorNameSpace, data.getBytes());
             System.out.println("createCoordinator : " + s);
             return true;
         } catch (KeeperException.NodeExistsException existsException) {
@@ -208,8 +196,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     @Override
     public boolean updateCoordinator(String coordinatorNameSpace, String data) {
         System.out.println("广播数据："
-                + this.getBalanceServerConfiguration().getCoordinatorId()
-                + ":" + data);
+                           + this.getBalanceServerConfiguration().getCoordinatorId()
+                           + ":" + data);
         try {
             this.curatorFramework.setData().forPath(coordinatorNameSpace, data.getBytes());
             return true;
@@ -243,7 +231,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         try {
             if (!checkExists(participantId)) {
                 this.curatorFramework.create().creatingParentsIfNeeded()
-                        .withMode(CreateMode.EPHEMERAL).forPath(participantId, data.getBytes());
+                    .withMode(CreateMode.EPHEMERAL).forPath(participantId, data.getBytes());
             }
             return true;
         } catch (KeeperException.NodeExistsException existsException) {
@@ -438,6 +426,24 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         try {
             rootCache.start(false);
         } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void casUpdateNameSpace(String balanceId, String data) {
+        try {
+            Stat stat = new Stat();
+            this.curatorFramework.getData().storingStatIn(stat).forPath(balanceId);
+            int currentVersion = stat.getVersion();
+            curatorFramework.setData()
+                .withVersion(currentVersion)
+                .forPath(balanceId, data.getBytes());
+        } catch (Exception e) {
+            System.out.println("casUpdateNameSpace fail"+e.getMessage());
+            if(e instanceof KeeperException.BadVersionException) {
+                //ignore
+                return;
+            }
             throw new RuntimeException(e);
         }
     }

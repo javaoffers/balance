@@ -439,6 +439,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                     .withVersion(currentVersion)
                     .forPath(balanceId, data.getBytes());
         } catch (Exception e) {
+            e.printStackTrace();
             if(e instanceof KeeperException.BadVersionException) {
                 //ignore
                 return;

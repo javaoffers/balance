@@ -147,8 +147,12 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         }finally {
             //clean
             coordinatorMetaInfo.setLastFailShardingIds(new HashMap<>());
-            this.balanceServer.casUpdateParticipantNameSpace(this.balanceServer.getParticipantNameSpace(),
-                    GsonUtils.toJson(this.jobBalanceStateInfo));
+            try{
+                this.balanceServer.casUpdateParticipantNameSpace(this.balanceServer.getParticipantNameSpace(),
+                                                                 GsonUtils.toJson(this.jobBalanceStateInfo));
+            }catch(Exception e){
+                //ignore
+            }
         }
         this.coordinator.finishRunning(balanceServer);
 
