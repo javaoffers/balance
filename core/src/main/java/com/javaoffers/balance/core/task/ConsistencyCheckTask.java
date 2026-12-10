@@ -15,6 +15,8 @@ import java.util.Set;
 
 /**
  * Consistency check is only triggered when the service starts or broadcast fails.
+ * When an exception occurs during the operation of the entire cluster state machine,
+ * a cluster consistency status check is performed
  */
 public class ConsistencyCheckTask extends BalanceTask {
     private String from;

@@ -4,6 +4,7 @@ import com.javaoffers.balance.core.BalanceMetaInfo;
 
 /**
  * 用于支持动态配置.
+ * 如果新增配置，需要同步修改 {@link JobServerListener}
  */
 public class JobBalanceConfig extends BalanceMetaInfo {
 

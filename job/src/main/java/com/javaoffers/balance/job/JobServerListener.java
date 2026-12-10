@@ -1,6 +1,8 @@
 package com.javaoffers.balance.job;
 
+import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.AbstractServerListener;
+import com.javaoffers.balance.core.BalanceServerConfiguration;
 import com.javaoffers.balance.core.utils.GsonUtils;
 
 public class JobServerListener extends AbstractServerListener<JobBalanceConfig>{
@@ -19,11 +21,16 @@ public class JobServerListener extends AbstractServerListener<JobBalanceConfig>{
         if(cronJobManager == null){
             return;
         }
-        if(cronJobManager.getCronExpression().equals(t.getCronExpression())){
+        AbstractBalanceServer balanceServer = cronJobManager.getBalanceServer();
+        BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
+        //配置没有变化进行重置调度
+        if(cronJobManager.getCronExpression().equals(t.getCronExpression())
+                 && configuration.getShardingNum() == t.getShardingNum()
+                 && configuration.getParticipantFailLimit() == t.getParticipantFailLimit()){
             return;
         }
         try{
-            cronJobManager.getBalanceServer().work(new BalanceJobConfigTask(cronJobManager.getBalanceServer(), cronJobSchedule,t));
+            balanceServer.work(new BalanceJobConfigTask(balanceServer, cronJobSchedule,t));
         }catch(Exception e){
             e.printStackTrace();
         }
