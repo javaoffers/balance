@@ -59,6 +59,14 @@ public interface BalanceServer<T> {
     boolean deleteParticipant(String participantId);
 
     /**
+     * 创建临时的失败节点快照.
+     * @param faildownId
+     * @param data
+     * @return
+     */
+    boolean createFailDown(String faildownId, T data);
+
+    /**
      * update participant data
      * @param participantId participantId
      * @param data data

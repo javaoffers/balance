@@ -80,13 +80,19 @@ public class ParticipantAckTask extends ParticipantTask {
                 break;
             case NO_ACK_DOWN:
                 participantMetaInfo = balanceServer.getParticipantMetaInfo();
-                participantMetaInfo.setFailShardingNums(Collections.emptyList());
-                participantMetaInfo.setPartitionsDesignation(new ArrayList<>());
                 participantMetaInfo.setCommand(command);
                 participantMetaInfo.setSeq(broadcastInfo.getSeq());
+                //记录一下失败的快照。快照删除的时机是 session 退出的时候。
+                balanceServer.createFailDown(balanceServer.getFailDownNameSpace()
+                                             + "/" + configuration.getParticipantId() ,
+                                             GsonUtils.toJson(participantMetaInfo));
+                //清空执行数据. 不在处理任何分片.
+                participantMetaInfo.setFailShardingNums(Collections.emptyList());
+                participantMetaInfo.setPartitionsDesignation(new ArrayList<>());
                 balanceServer.updateParticipant(participantMetaInfo.toString());
                 //下线. 协调者会感知，并且重新分片执行调度.
                 balanceServer.deleteParticipant(balanceServer.getParticipantId());
+
                 break;
             default:
                 log.info("ignore command : {}", GsonUtils.gson.toJson(this.broadcastInfo));

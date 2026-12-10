@@ -55,6 +55,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         BalanceMetaInfo balanceMetaInfo = balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
         this.jobManager = jobManager;
         jobBalanceStateInfo.setBalanceName(balanceMetaInfo.getBalanceName());
+
     }
 
     public void init() {
@@ -90,6 +91,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         System.out.println("开始广播调度");
         jobBalanceStateInfo.setLastJobId(curJobId);
         jobBalanceStateInfo.setLastStartDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        jobBalanceStateInfo.setShardingNum(shardingNum);
     }
 
     @Override
@@ -128,7 +130,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                     HashSet<String> copy = new HashSet<String>(failParticipant.keySet());
                     Map<String,  List<Integer>> removed = new HashMap<>();
                     for(String failPId: copy){
-                        if(failParticipant.get(failPId) > balanceServerConfiguration.getParticipantFailCount()){
+                        if(failParticipant.get(failPId) > balanceServerConfiguration.getParticipantFailLimit()){
                             failParticipant.remove(failPId);
                             removed.put(failPId, Collections.emptyList());
                         }

@@ -56,7 +56,8 @@ public class BalanceServerConfiguration {
 
     /**
      * shardingNum.
-     * if sharding num is -1. it means auto sharding num . eq participant nums
+     * if sharding num is -1. it means auto sharding num . eq participant nums.
+     * if 0 . that mean invalid
      */
     private int shardingNum;
 
@@ -68,12 +69,12 @@ public class BalanceServerConfiguration {
     /**
      * 10 * 30s for WaitWorkDoneTask
      */
-    private int waitDoneCount ;
+    private int waitDoneLimit ;
 
     /**
      * 达到此值，参与者将会自动退出. 任务参与者的状态是有问题的.
      */
-    private int participantFailCount = 2;
+    private int participantFailLimit = 2;
 
     /**
      * 监听/balance-server/xx
@@ -97,7 +98,7 @@ public class BalanceServerConfiguration {
         this.participant = participant;
         this.balanceMetaInfo = new BalanceMetaInfo();
         this.balanceMetaInfo.setBalanceName(this.balanceName);
-        this.waitDoneCount = waitDoneCount;
+        this.waitDoneLimit = waitDoneCount;
     }
 
     public BalanceServerConfiguration(int shardingNum, String balanceId,
@@ -126,7 +127,7 @@ public class BalanceServerConfiguration {
         this.participant = participant;
         this.balanceMetaInfo = balanceMetaInfo;
         this.balanceMetaInfo.setBalanceName(this.balanceName);
-        this.waitDoneCount = waitDoneCount;
+        this.waitDoneLimit = waitDoneCount;
     }
 
     public BalanceServerConfiguration(int shardingNum, String balanceId,
@@ -175,6 +176,10 @@ public class BalanceServerConfiguration {
         return shardingNum;
     }
 
+    public void setShardingNum(int shardingNum){
+        this.shardingNum = shardingNum;
+    }
+
     public void setCoordinator(Coordinator coordinator) {
         this.coordinator = coordinator;
     }
@@ -191,8 +196,8 @@ public class BalanceServerConfiguration {
         this.balanceMetaInfo = balanceMetaInfo;
     }
 
-    public int getWaitDoneCount() {
-        return waitDoneCount;
+    public int getWaitDoneLimit() {
+        return waitDoneLimit;
     }
 
     public String getNameSpace() {
@@ -203,12 +208,12 @@ public class BalanceServerConfiguration {
         this.nameSpace = nameSpace;
     }
 
-    public int getParticipantFailCount() {
-        return participantFailCount;
+    public int getParticipantFailLimit() {
+        return participantFailLimit;
     }
 
-    public void setParticipantFailCount(int participantFailCount) {
-        this.participantFailCount = participantFailCount;
+    public void setParticipantFailLimit(int participantFailLimit) {
+        this.participantFailLimit = participantFailLimit;
     }
 
     public void setServerListener(AbstractServerListener serverListener){

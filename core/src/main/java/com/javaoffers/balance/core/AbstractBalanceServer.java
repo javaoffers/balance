@@ -30,7 +30,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     public static final String BALANCE_SERVER = "/balance-server/";
     public static final String COORDINATOR_S = "coordinator";
     public static final String PARTICIPANTS_S = "participants";
-
+    public static final String FAIL_DOWN_S = "faildowns";
 
     /**
      * Configuration information.
@@ -58,6 +58,11 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * /balance-server/balanceId-xx/participants
      */
     private String participantNameSpace;
+
+    /**
+     * /balance-server/balanceId-xx/faildowns
+     */
+    private String failDownNameSpace;
 
     /**
      *  participantId
@@ -232,6 +237,9 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         this.coordinatorNameSpace = this.balanceNameSpace + "/"+ COORDINATOR_S;
         //create /balance-server/balanceId-xx/participants
         this.participantNameSpace = this.balanceNameSpace + "/"+ PARTICIPANTS_S;
+        //create /balance-server/balanceId-xx/fail_downs
+        this.failDownNameSpace = this.balanceNameSpace + "/" + FAIL_DOWN_S;
+
         //participantId : create /balance-server/balanceId-xx/participants/xxx
         this.participantId = this.participantNameSpace+"/"+this.balanceServerConfiguration.getParticipantId();
 
@@ -239,6 +247,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         createBalanceNameSpace(this.balanceNameSpace, data);
         //create ParticipantNameSpace
         createParticipantNameSpace(this.participantNameSpace);
+        //create failDownNameSpace
+        createFailDownNameSpace(this.failDownNameSpace);
 
         sleep();
 
@@ -356,6 +366,10 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
         return participantNameSpace;
     }
 
+    public String getFailDownNameSpace(){
+        return this.failDownNameSpace;
+    }
+
     public String getCoordinatorNameSpace() {
         return coordinatorNameSpace;
     }
@@ -432,6 +446,13 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * create /balance-server/balanceId-xx/participants
      * @param participantId participantId-xx
      */
-    public abstract void createParticipantNameSpace(String participantId);
+    public abstract void createParticipantNameSpace(String participantSpace);
+
+    /**
+     * create /balance-server/balanceId-xx/participants
+     * @param participantId participantId-xx
+     */
+    public abstract void createFailDownNameSpace(String failDownNameSpace);
+
 
 }

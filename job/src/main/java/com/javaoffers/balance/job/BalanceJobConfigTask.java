@@ -4,6 +4,7 @@ import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
 import com.javaoffers.balance.core.task.BalanceTask;
 
+import com.javaoffers.balance.core.task.coordinator.DecideTask;
 import java.util.Map;
 
 public class BalanceJobConfigTask extends BalanceTask {
@@ -14,10 +15,24 @@ public class BalanceJobConfigTask extends BalanceTask {
     public BalanceJobConfigTask(AbstractBalanceServer balanceServer,
                                 CronJobSchedule cronJobSchedule, JobBalanceConfig jobBalanceConfig) {
         super(balanceServer);
+        BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
         this.cronJobSchedule = cronJobSchedule;
         this.jobName = jobBalanceConfig.getBalanceName();
         this.cronJobManager = cronJobSchedule.getCronJobManager().get(jobName);
         this.jobBalanceConfig = jobBalanceConfig;
+        boolean needDecide = false;
+        if(jobBalanceConfig.getShardingNum() != configuration.getShardingNum()){
+            configuration.setShardingNum(jobBalanceConfig.getShardingNum());
+            needDecide = true;
+        }
+        if(jobBalanceConfig.getParticipantFailLimit() != configuration.getParticipantFailLimit()){
+            configuration.setParticipantFailLimit(jobBalanceConfig.getParticipantFailLimit());
+            needDecide = true;
+        }
+
+        if(needDecide){
+            balanceServer.work(new DecideTask(balanceServer, "BalanceJobConfigTask"));
+        }
 
     }
     @Override

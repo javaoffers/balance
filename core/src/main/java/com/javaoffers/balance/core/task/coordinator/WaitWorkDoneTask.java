@@ -39,7 +39,7 @@ public class WaitWorkDoneTask extends CoordinatorTask{
             Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
             Collection<Command> values = onlineParticipantIds.values();
             for(Command cmd : values) {
-                if(cmd == Command.WORKING && this.checkCount <= configuration.getWaitDoneCount()){
+                if(cmd == Command.WORKING && this.checkCount <= configuration.getWaitDoneLimit()){
                     this.checkCount++;
                     balanceServer.work(this, TimeOutBroadcastCheckTask.WAITE_SECOND_30);
                     return;

@@ -447,4 +447,34 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             throw new RuntimeException(e);
         }
     }
+
+    @Override
+    public void createFailDownNameSpace(String failDownNameSpace) {
+        try {
+            if (!checkExists(failDownNameSpace)) {
+                this.curatorFramework.create().creatingParentsIfNeeded()
+                    .withMode(CreateMode.PERSISTENT).forPath(failDownNameSpace);
+            }
+        } catch (KeeperException.NodeExistsException existsException) {
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public boolean createFailDown(String failDownPID, String data) {
+        try {
+            if(data == null){
+                data = "";
+            }
+            if (!checkExists(failDownPID)) {
+                this.curatorFramework.create().withMode(CreateMode.EPHEMERAL).forPath(failDownPID, data.getBytes());
+            }
+            return true;
+        } catch (Exception e) {
+            //ignore
+            System.out.println("error"+e.getMessage());
+        }
+        return false;
+    }
 }
