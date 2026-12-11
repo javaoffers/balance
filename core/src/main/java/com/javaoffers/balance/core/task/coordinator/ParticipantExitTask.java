@@ -40,11 +40,13 @@ public class ParticipantExitTask extends CoordinatorTask {
             //避免作业永远不执行，且得不到通知.
             balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FAIL_RUNNING_WORK_DONE));
             balanceServer.work(new ConsistencyCheckTask(balanceServer, "FAIL_RUNNING_WORK_DONE"));
+            return;
         } else if(lastCommon.isRunning()){
             //在运行的过程中，如果没有参与者了。则执行一次失败。整个任务将不会成功了.
             if(lastParticipants.isEmpty()){
                 balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FAIL_RUNNING_WORK_DONE));
                 balanceServer.work(new ConsistencyCheckTask(balanceServer, "FAIL_RUNNING_WORK_DONE"));
+                return;
             }else{
                 //在运行的过程中。还有剩余的参与者是否全部已经完成了。如果完成了，则开始进行完成操作并尝试补偿操作如果需要.
                 boolean done = true;
@@ -57,7 +59,7 @@ public class ParticipantExitTask extends CoordinatorTask {
                 }
             }
         }
-        //非job运行中， 决定是否需要重新分片.
+        //决定是否需要重新分片.
         balanceServer.work(new DecideTask(balanceServer,"ParticipantExitTask"));
 
     }
