@@ -32,8 +32,9 @@ public class AccessParticipantAckTask extends CoordinatorTask {
     @Override
     public void work() {
         String coordinatorId = getBalanceServer().getBalanceServerConfiguration().getCoordinatorId();
+        String remoteParticipantId = this.participantAckInfo.getParticipantId();
         System.out.println("AccessParticipantAckTask: 协调者"+coordinatorId+"接收参与者的ack : "
-                + this.participantAckInfo.getParticipantId() +" ack command : " + this.participantAckInfo.getCommand());
+                + remoteParticipantId +" ack command : " + this.participantAckInfo.getCommand());
 
         AbstractBalanceServer balanceServer = getBalanceServer();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
@@ -44,7 +45,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
         }
         Command command = this.participantAckInfo.getCommand();
         //Update online data
-        coordinatorMetaInfo.updateOnlineParticipantIds(this.participantAckInfo.getParticipantId(), command);
+        coordinatorMetaInfo.updateOnlineParticipantIds(remoteParticipantId, command);
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
         System.out.println("AccessParticipantAckTask: lastPartitionsDesignation : "+ GsonUtils.toJson(new HashSet<>(lastPartitionsDesignation.values())));
@@ -71,42 +72,50 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                 break;
 
             case SHARDING_DONE:
-                for(String parcId : lastPartitionsDesignation.values()){
-                    if( onlineParticipantIds.get(parcId) != Command.SHARDING_DONE){
-                        return;
+                if(lastPartitionsDesignation.values().contains(remoteParticipantId)){
+                    for(String parcId : lastPartitionsDesignation.values()){
+                        if( onlineParticipantIds.get(parcId) != Command.SHARDING_DONE){
+                            return;
+                        }
                     }
+                    balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FINISH_SHARDING));
                 }
-                balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FINISH_SHARDING));
                 break;
 
             case RUNNING_STARTED:
-                for(String parcId : lastPartitionsDesignation.values()){
-                    if( onlineParticipantIds.get(parcId) != Command.RUNNING_STARTED){
-                        return;
+                if(lastPartitionsDesignation.values().contains(remoteParticipantId)){
+                    for(String parcId : lastPartitionsDesignation.values()){
+                        if( onlineParticipantIds.get(parcId) != Command.RUNNING_STARTED){
+                            return;
+                        }
                     }
+                    balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FINISH_RUNNING_STARTED));
                 }
-                balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FINISH_RUNNING_STARTED));
                 break;
 
             case WORKING:
-                //说明已经进入WaitWorkDoneTask了，没必要重复进入.
-                if(coordinatorMetaInfo.getLastBroadcastCommand() == Command.SKIP_TIME_OUT_CHECK){
-                    break;
+                if(lastPartitionsDesignation.values().contains(remoteParticipantId)){
+                    //说明已经进入WaitWorkDoneTask了，没必要重复进入.
+                    if(coordinatorMetaInfo.getLastBroadcastCommand() == Command.SKIP_TIME_OUT_CHECK){
+                        break;
+                    }
+                    //进入WORKING 状态的只能是从PENDING-WORKING.
+                    //协调者希望所有参与者进入pending。参与者首先会取消下次调度。然后判断当前状态为
+                    balanceServer.work(new FinishBroadcastTask(balanceServer, Command.SKIP_TIME_OUT_CHECK));
+                    balanceServer.work(new WaitWorkDoneTask(balanceServer), TimeOutBroadcastCheckTask.WAITE_SECOND_30);
                 }
-                //进入WORKING 状态的只能是从PENDING-WORKING.
-                //协调者希望所有参与者进入pending。参与者首先会取消下次调度。然后判断当前状态为
-                balanceServer.work(new FinishBroadcastTask(balanceServer, Command.SKIP_TIME_OUT_CHECK));
-                balanceServer.work(new WaitWorkDoneTask(balanceServer), TimeOutBroadcastCheckTask.WAITE_SECOND_30);
                 break;
 
             case RUNNING_WORK_DONE:
-                balanceServer.work(new RunningWorkFailCheckTask(balanceServer, this.participantAckInfo));
-                for(String parcId : lastPartitionsDesignation.values()){
-                    if( onlineParticipantIds.get(parcId) != Command.RUNNING_WORK_DONE){
-                        return;
+                if(lastPartitionsDesignation.values().contains(remoteParticipantId)){
+                    balanceServer.work(new RunningWorkFailCheckTask(balanceServer, this.participantAckInfo));
+                    for(String parcId : lastPartitionsDesignation.values()){
+                        if( onlineParticipantIds.get(parcId) != Command.RUNNING_WORK_DONE){
+                            return;
+                        }
                     }
+                    balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FINISH_RUNNING_WORK_DONE));
                 }
-                balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FINISH_RUNNING_WORK_DONE));
                 break;
 
         }
