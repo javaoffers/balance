@@ -51,6 +51,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
         switch (command){
             case NODE:
                 log.warn("一般只有在创建的时候才为NODE");
+                break;
             case LOW_SEQ:
                 //这里必须存在.
                 long seq = Long.valueOf(this.participantAckInfo.getExtra().get(LOW_SEQ.name()));
@@ -88,6 +89,10 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                 break;
 
             case WORKING:
+                //说明已经进入WaitWorkDoneTask了，没必要重复进入.
+                if(coordinatorMetaInfo.getLastBroadcastCommand() == Command.SKIP_TIME_OUT_CHECK){
+                    break;
+                }
                 //进入WORKING 状态的只能是从PENDING-WORKING.
                 //协调者希望所有参与者进入pending。参与者首先会取消下次调度。然后判断当前状态为
                 balanceServer.work(new FinishBroadcastTask(balanceServer, Command.SKIP_TIME_OUT_CHECK));

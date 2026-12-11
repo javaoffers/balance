@@ -46,11 +46,9 @@ public class WaitWorkDoneTask extends CoordinatorTask{
                 }
             }
             balanceServer.work(new PendingBroadcastTask(balanceServer,"WaitWorkDoneTask"));
-        }catch (BroadcastException e) {
+        }catch (Exception e) {
             e.printStackTrace();
             balanceServer.work(new ConsistencyCheckTask(balanceServer,"ShardingBroadcastTask"));
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 }

@@ -92,6 +92,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         jobBalanceStateInfo.setLastJobId(curJobId);
         jobBalanceStateInfo.setLastStartDateTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         jobBalanceStateInfo.setShardingNum(shardingNum);
+        jobBalanceStateInfo.setParticipantFailLimit(configuration.getParticipantFailLimit());
     }
 
     @Override

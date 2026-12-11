@@ -29,6 +29,6 @@ public class ParticipantListenerImpl implements ParticipantListener<ParticipantA
     @Override
     public void delete(ParticipantAckInfo participantAckInfo, BalanceServer<?> balanceServer) {
         AbstractBalanceServer abstractBalanceServer = (AbstractBalanceServer) balanceServer;
-        abstractBalanceServer.work(new ParticipantExitTask(abstractBalanceServer, participantAckInfo.get(Command.EXITED)));
+        abstractBalanceServer.work(new ParticipantExitTask(abstractBalanceServer, participantAckInfo.get(Command.NODE)));
     }
 }

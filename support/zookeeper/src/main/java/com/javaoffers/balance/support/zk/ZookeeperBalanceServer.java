@@ -83,7 +83,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                 }
 
                 if(ZookeeperBalanceServer.this.isStart()){
-                    this.work(new RestartTask(this));
+                    this.work(new ConsistencyCheckTask(this ,"ZK_RECONNECTED"));
                 }
 
             }
@@ -201,12 +201,9 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         try {
             this.curatorFramework.setData().forPath(coordinatorNameSpace, data.getBytes());
             return true;
-        } catch (KeeperException.NoNodeException
-                 | KeeperException.NoAuthException noNodeException) {
-            noNodeException.printStackTrace();
+        } catch (Exception e ) {
+            System.out.println(e.getMessage());
             return false;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
         }
     }
 
@@ -436,8 +433,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             this.curatorFramework.getData().storingStatIn(stat).forPath(balanceId);
             int currentVersion = stat.getVersion();
             curatorFramework.setData()
-                    .withVersion(currentVersion)
-                    .forPath(balanceId, data.getBytes());
+                .withVersion(currentVersion)
+                .forPath(balanceId, data.getBytes());
         } catch (Exception e) {
             e.printStackTrace();
             if(e instanceof KeeperException.BadVersionException) {

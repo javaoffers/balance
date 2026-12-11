@@ -33,21 +33,32 @@ public class ParticipantExitTask extends CoordinatorTask {
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         coordinatorMetaInfo.removeOnlineParticipantId(participantId);
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
+        Command lastCommon = coordinatorMetaInfo.getLastBroadcastCommand();
+        Set<String> lastParticipants = new HashSet<>(coordinatorMetaInfo.getLastPartitionsDesignation().values());
         if(onlineParticipantIds.isEmpty()){
+            //即使不在running阶段，也要做一次fail通知，因为所有的参与者都下线了. 作业永远不可能成功. 要主动提示一下.
+            //避免作业永远不执行，且得不到通知.
             balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FAIL_RUNNING_WORK_DONE));
             balanceServer.work(new ConsistencyCheckTask(balanceServer, "FAIL_RUNNING_WORK_DONE"));
-        }else{
-            Set<String> lastParticipants = new HashSet<>(coordinatorMetaInfo.getLastPartitionsDesignation().values());
-            boolean done = true;
-            for(String lastParticipantId: lastParticipants){
-                done = done && onlineParticipantIds.get(lastParticipantId) == RUNNING_WORK_DONE;
+        } else if(lastCommon.isRunning()){
+            //在运行的过程中，如果没有参与者了。则执行一次失败。整个任务将不会成功了.
+            if(lastParticipants.isEmpty()){
+                balanceServer.work(new FinishBroadcastTask(balanceServer, Command.FAIL_RUNNING_WORK_DONE));
+                balanceServer.work(new ConsistencyCheckTask(balanceServer, "FAIL_RUNNING_WORK_DONE"));
+            }else{
+                //在运行的过程中。还有剩余的参与者是否全部已经完成了。如果完成了，则开始进行完成操作并尝试补偿操作如果需要.
+                boolean done = true;
+                for(String lastParticipantId: lastParticipants){
+                    done = done && onlineParticipantIds.get(lastParticipantId) == RUNNING_WORK_DONE;
+                }
+                //如果整个流程结束了。调用调用一下done方法。完成整个调度.
+                if(done){
+                    balanceServer.work(new FinishBroadcastTask(balanceServer, FINISH_RUNNING_WORK_DONE));
+                }
             }
-            //如果整个流程结束了。调用调用一下done方法。完成整个调度.
-            if(done){
-                balanceServer.work(new FinishBroadcastTask(balanceServer, FINISH_RUNNING_WORK_DONE));
-            }
-            balanceServer.work(new DecideTask(balanceServer,"ParticipantExitTask"));
         }
+        //非job运行中， 决定是否需要重新分片.
+        balanceServer.work(new DecideTask(balanceServer,"ParticipantExitTask"));
 
     }
 }

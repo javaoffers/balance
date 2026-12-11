@@ -62,7 +62,7 @@ public class CoordinatorMetaInfo {
      * command of last broadcast.
      * if {@link Command#FINISH} . don't broadcast. meant that it finish.
      */
-    private volatile Command lastBroadcastCommand ;
+    private volatile Command lastBroadcastCommand = Command.NODE ;
 
     /**
      * lastFailShardingIds  .
