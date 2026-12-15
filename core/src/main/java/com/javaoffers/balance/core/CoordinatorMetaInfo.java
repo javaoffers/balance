@@ -158,7 +158,7 @@ public class CoordinatorMetaInfo {
     }
 
     public Set<String> getLastBroadcastPartitionIds() {
-        return lastBroadcastPartitionIds;
+        return Collections.unmodifiableSet(lastBroadcastPartitionIds);
     }
 
     public Set<Integer> getLastFailShardingIds() {

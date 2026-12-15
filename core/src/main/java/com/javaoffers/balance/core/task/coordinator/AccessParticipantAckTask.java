@@ -5,6 +5,7 @@ import com.javaoffers.balance.core.CoordinatorMetaInfo;
 import com.javaoffers.balance.core.ParticipantAckInfo;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,6 +49,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
         coordinatorMetaInfo.updateOnlineParticipantIds(remoteParticipantId, command);
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
         Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
+        Set<String>  lastPartitionIds = coordinatorMetaInfo.getLastBroadcastPartitionIds();
         System.out.println("AccessParticipantAckTask: lastPartitionsDesignation : "+ GsonUtils.toJson(new HashSet<>(lastPartitionsDesignation.values())));
         switch (command){
             case NODE:
@@ -63,7 +65,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                 break;
 
             case PENDING_DONE:
-                for(String parcId : lastPartitionsDesignation.values()){
+                for(String parcId : lastPartitionIds){
                     if( onlineParticipantIds.get(parcId) != Command.PENDING_DONE){
                         return;
                     }
@@ -72,8 +74,8 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                 break;
 
             case SHARDING_DONE:
-                if(lastPartitionsDesignation.values().contains(remoteParticipantId)){
-                    for(String parcId : lastPartitionsDesignation.values()){
+                if(lastPartitionIds.contains(remoteParticipantId)){
+                    for(String parcId : lastPartitionIds){
                         if( onlineParticipantIds.get(parcId) != Command.SHARDING_DONE){
                             return;
                         }
@@ -83,8 +85,8 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                 break;
 
             case RUNNING_STARTED:
-                if(lastPartitionsDesignation.values().contains(remoteParticipantId)){
-                    for(String parcId : lastPartitionsDesignation.values()){
+                if(lastPartitionIds.contains(remoteParticipantId)){
+                    for(String parcId : lastPartitionIds){
                         if( onlineParticipantIds.get(parcId) != Command.RUNNING_STARTED){
                             return;
                         }
@@ -94,7 +96,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                 break;
 
             case WORKING:
-                if(lastPartitionsDesignation.values().contains(remoteParticipantId)){
+                if(lastPartitionIds.contains(remoteParticipantId)){
                     //说明已经进入WaitWorkDoneTask了，没必要重复进入.
                     if(coordinatorMetaInfo.getLastBroadcastCommand() == Command.SKIP_TIME_OUT_CHECK){
                         break;
