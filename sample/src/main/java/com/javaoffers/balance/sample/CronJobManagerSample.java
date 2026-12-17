@@ -101,13 +101,13 @@ public class CronJobManagerSample {
             System.out.println(id+"BalanceJobImpl2:执行job start "+GsonUtils.toJson(shardingNum)  +" : "+ new Date() );
             try {
                 //模拟业务耗时. 跳过下次执行.
-                Thread.sleep(20000);
+                Thread.sleep(40000);
                 System.out.println(id+"BalanceJobImpl2:执行job done"+GsonUtils.toJson(shardingNum)  +" : "+ new Date() );
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
             int i = ThreadLocalRandom.current().nextInt(10);
-            if(i<5){
+            if(i<0){
                 System.out.println(id+"失败分区："+shardingNum.get(0));
                 ArrayList<Integer> objects = new ArrayList<>();
                 objects.add(shardingNum.get(0));

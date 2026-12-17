@@ -9,13 +9,16 @@ import java.util.List;
 
 public class ParticipantJobStatueTask extends ParticipantTask {
     private JobStatue jobStatus;
-    public ParticipantJobStatueTask(AbstractBalanceServer balanceServer, JobStatue jobStatus) {
+    private JobFuture jobFuture;
+    public ParticipantJobStatueTask(AbstractBalanceServer balanceServer, JobStatue jobStatus, JobFuture jobFuture) {
         super(balanceServer);
         this.jobStatus = jobStatus;
+        this.jobFuture = jobFuture;
     }
 
     @Override
     protected void work() {
+
         AbstractBalanceServer balanceServer = this.getBalanceServer();
         ParticipantMetaInfo participantMetaInfo = balanceServer.getParticipantMetaInfo();
         Command command = Command.RUNNING_WORK_DONE;
@@ -23,6 +26,8 @@ public class ParticipantJobStatueTask extends ParticipantTask {
             participantMetaInfo.setFailShardingNums(jobStatus.getFailShardingNums());
         }
         participantMetaInfo.setCommand(command);
+        //更新通知完成任务.
         balanceServer.updateParticipant(participantMetaInfo.toString());
+        jobFuture.done();
     }
 }

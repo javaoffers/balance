@@ -248,7 +248,8 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         } catch (KeeperException.NoNodeException e) {
             return true;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            System.out.println("deleteParticipant: err "+e.getMessage());
+            return false;
         }
     }
 
@@ -257,10 +258,9 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
         try {
             this.curatorFramework.setData().forPath(participantId, data.getBytes());
             return true;
-        } catch (KeeperException.NoNodeException e) {
-            return false;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            System.out.println("updateParticipant: err " + e.getMessage());
+            return false;
         }
     }
 
@@ -271,10 +271,9 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             if (bytes != null && bytes.length > 0) {
                 return new String(bytes);
             }
-        } catch (KeeperException.NoNodeException e) {
-            return null;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            System.out.println("syncParticipantMetaInfo : err " + e.getMessage());
+            return null;
         }
         return null;
     }
@@ -286,10 +285,9 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
             if (bytes != null && bytes.length > 0) {
                 return new String(bytes);
             }
-        } catch (KeeperException.NoNodeException e) {
-            return null;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            System.out.println("syncParticipantMetaInfoById : err " + e.getMessage());
+            return null;
         }
         return null;
     }

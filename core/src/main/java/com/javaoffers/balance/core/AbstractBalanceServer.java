@@ -339,7 +339,11 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
      * @return
      */
     public boolean updateParticipant(String data){
-        return updateParticipant(this.participantId, data);
+        boolean suc = updateParticipant(this.participantId, data);
+        if(!suc) {
+            work(new ConsistencyCheckTask(this,"updateCoordinator failed"));
+        }
+        return suc;
     }
 
     public BalanceServerConfiguration getBalanceServerConfiguration() {

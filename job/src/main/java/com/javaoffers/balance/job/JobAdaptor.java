@@ -36,7 +36,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
 
     private JobManager jobManager;
 
-    private volatile Future<?> submit;
+    private volatile JobFuture submit;
 
     private final JobBalanceStateInfo jobBalanceStateInfo = new JobBalanceStateInfo();
 
@@ -214,7 +214,8 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
             String jobId = broadcast.getExtObj();
             List<Integer> list = this.balanceServer.getParticipantMetaInfo().getShardingNums();
             ExecutorService executorService = this.jobManager.getExecutorService();
-            this.submit = executorService.submit(() -> {
+            this.submit = new JobFuture();
+            executorService.submit(() -> {
                 JobStatue job = null;
                 try {
                     job = this.balanceJob.job(jobId, list);
@@ -222,7 +223,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                     e.printStackTrace();
                     job = JobStatue.fail(list);
                 }
-                this.balanceServer.work(new ParticipantJobStatueTask(this.balanceServer, job));
+                this.balanceServer.work(new ParticipantJobStatueTask(this.balanceServer, job, this.submit));
             });
         }
     }
