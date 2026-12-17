@@ -27,7 +27,10 @@ public class BalanceJobConfigTask extends BalanceTask {
         }
         if(jobBalanceConfig.getParticipantFailLimit() != configuration.getParticipantFailLimit()){
             configuration.setParticipantFailLimit(jobBalanceConfig.getParticipantFailLimit());
-            needDecide = true;
+        }
+
+        if(jobBalanceConfig.getRecoup() != configuration.getRecoup()){
+            configuration.setRecoup(jobBalanceConfig.getRecoup());
         }
 
         if(needDecide){

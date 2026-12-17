@@ -107,7 +107,7 @@ public class CronJobManagerSample {
                 throw new RuntimeException(e);
             }
             int i = ThreadLocalRandom.current().nextInt(10);
-            if(i<0){
+            if(i<5){
                 System.out.println(id+"失败分区："+shardingNum.get(0));
                 ArrayList<Integer> objects = new ArrayList<>();
                 objects.add(shardingNum.get(0));

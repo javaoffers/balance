@@ -1,6 +1,7 @@
 package com.javaoffers.balance.job;
 
 import com.javaoffers.balance.core.BalanceMetaInfo;
+import com.javaoffers.balance.core.Recoup;
 
 /**
  * 用于支持动态配置.
@@ -13,6 +14,8 @@ public class JobBalanceConfig extends BalanceMetaInfo {
     private volatile int shardingNum;
 
     private volatile int participantFailLimit ;
+
+    private volatile Recoup recoup;
 
     public String getCronExpression() {
         return cronExpression;
@@ -36,5 +39,13 @@ public class JobBalanceConfig extends BalanceMetaInfo {
 
     public void setParticipantFailLimit(int participantFailLimit) {
         this.participantFailLimit = participantFailLimit;
+    }
+
+    public Recoup getRecoup() {
+        return recoup;
+    }
+
+    public void setRecoup(Recoup recoup) {
+        this.recoup = recoup;
     }
 }

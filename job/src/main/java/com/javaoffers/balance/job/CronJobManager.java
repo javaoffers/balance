@@ -38,6 +38,7 @@ public class CronJobManager extends JobManager  {
         jobBalanceConfig.setCronExpression(this.cronExpression);
         jobBalanceConfig.setShardingNum(configuration.getShardingNum());
         jobBalanceConfig.setParticipantFailLimit(configuration.getParticipantFailLimit());
+        jobBalanceConfig.setRecoup(configuration.getRecoup());
         configuration.setBalanceMetaInfo(jobBalanceConfig);
     }
 

@@ -81,6 +81,11 @@ public class BalanceServerConfiguration {
      */
     private AbstractServerListener serverListener;
 
+    /**
+     * 补偿策略
+     */
+    private Recoup recoup = Recoup.ALL;
+
     //BalanceServerConfiguration
     public  BalanceServerConfiguration(int shardingNum, String balanceId, String balanceName,
                                       String coordinatorId, String participantId,
@@ -224,4 +229,11 @@ public class BalanceServerConfiguration {
         return this.serverListener;
     }
 
+    public Recoup getRecoup() {
+        return recoup;
+    }
+
+    public void setRecoup(Recoup recoup) {
+        this.recoup = recoup;
+    }
 }

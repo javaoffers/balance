@@ -2,6 +2,7 @@ package com.javaoffers.balance.job;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
 import com.javaoffers.balance.core.ParticipantMetaInfo;
+import com.javaoffers.balance.core.task.ConsistencyCheckTask;
 import com.javaoffers.balance.core.task.pariticipant.ParticipantTask;
 import com.javaoffers.balance.spi.Command;
 
@@ -27,7 +28,13 @@ public class ParticipantJobStatueTask extends ParticipantTask {
         }
         participantMetaInfo.setCommand(command);
         //更新通知完成任务.
-        balanceServer.updateParticipant(participantMetaInfo.toString());
+        boolean state = balanceServer.updateParticipant(participantMetaInfo.toString());
+        if(!state) {
+            balanceServer.work(new ConsistencyCheckTask(balanceServer,"ParticipantJobStatueTask"));
+            //网络有波动但是会话没有断开，2秒之后重试.
+            balanceServer.work(this, 2);
+            return;
+        }
         jobFuture.done();
     }
 }
