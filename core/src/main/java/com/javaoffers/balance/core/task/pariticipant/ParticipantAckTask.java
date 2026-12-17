@@ -77,6 +77,7 @@ public class ParticipantAckTask extends ParticipantTask {
                 participantMetaInfo.setCommand(accept);
                 participantMetaInfo.setSeq(broadcastInfo.getSeq());
                 balanceServer.updateParticipant(participantMetaInfo.toString());
+                participant.postAccept(accept, this.broadcastInfo);
                 break;
             case NO_ACK_DOWN:
                 participantMetaInfo = balanceServer.getParticipantMetaInfo();

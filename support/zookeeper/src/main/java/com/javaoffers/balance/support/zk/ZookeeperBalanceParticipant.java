@@ -21,5 +21,4 @@ public class ZookeeperBalanceParticipant extends BalanceParticipant {
         System.out.println("协调者接受命令："+broadcast.toString() + " 响应命令："+command);
         return command;
     }
-
 }

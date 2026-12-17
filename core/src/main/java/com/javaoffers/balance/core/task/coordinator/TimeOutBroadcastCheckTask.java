@@ -71,7 +71,7 @@ public class TimeOutBroadcastCheckTask extends CoordinatorTask {
 
             if(command != expectCommand){
                 balanceServer.work(new PendingBroadcastTask(balanceServer,"TimeOutBroadcastCheckTask"));
-                if(balanceServer.addTimeOutCount() % TIME_OUT_C == 0){
+                if(balanceServer.addTimeOutCount() % TIME_OUT_C == 0) {
                     balanceServer.work(new ConsistencyCheckTask(balanceServer,"TimeOutBroadcastCheckTask"));
                 }
                 break;

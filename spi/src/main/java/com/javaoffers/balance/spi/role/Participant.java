@@ -16,4 +16,10 @@ public interface Participant<T extends Broadcast> {
      */
     Command accept(T broadcast);
 
+    /**
+     * post Accept
+     * @param command from accept
+     */
+    default void postAccept(Command accept, T broadcast){};
+
 }

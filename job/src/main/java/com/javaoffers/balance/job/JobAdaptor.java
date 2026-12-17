@@ -191,9 +191,25 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     }
 
     @Override
+    public void noAckBroadcast(AbstractBalanceServer balanceServer, Broadcast broadcastInfo) {
+        this.coordinator.noAckBroadcast(balanceServer, broadcastInfo);
+    }
+
+    @Override
     public Command accept(BroadcastInfo broadcast) {
         Command accept = this.participant.accept(broadcast);
-        if(accept == Command.RUNNING_STARTED){
+        if (accept == Command.PENDING_DONE) {
+            if(this.submit != null && !this.submit.isDone()){
+                //任务没有执行完。但是收到协调者的停止命令。所以要给协调者同步正在执行中，请稍等.
+                return Command.WORKING;
+            }
+        }
+        return accept;
+    }
+
+    @Override
+    public void postAccept(Command accept, BroadcastInfo broadcast) {
+        if(accept == Command.RUNNING_STARTED) {
             //开始执行任务
             String jobId = broadcast.getExtObj();
             List<Integer> list = this.balanceServer.getParticipantMetaInfo().getShardingNums();
@@ -208,18 +224,6 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                 }
                 this.balanceServer.work(new ParticipantJobStatueTask(this.balanceServer, job));
             });
-        } else if (accept == Command.PENDING_DONE) {
-            if(this.submit != null && !this.submit.isDone()){
-                //任务没有执行完。但是收到协调者的停止命令。所以要给协调者同步正在执行中，请稍等.
-                return Command.WORKING;
-            }
         }
-        return accept;
     }
-
-    @Override
-    public void noAckBroadcast(AbstractBalanceServer balanceServer, Broadcast broadcastInfo) {
-        this.coordinator.noAckBroadcast(balanceServer, broadcastInfo);
-    }
-
 }
