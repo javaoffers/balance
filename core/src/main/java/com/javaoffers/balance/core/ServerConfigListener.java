@@ -3,7 +3,7 @@ package com.javaoffers.balance.core;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.listener.ServerListener;
 
-public abstract class AbstractServerListener<T extends BalanceMetaInfo> implements ServerListener<T> {
+public abstract class ServerConfigListener<T extends BalanceMetaInfo> implements ServerListener<T> {
 
     @Override
     public void create(T t, BalanceServer<?> balanceServer) {}
