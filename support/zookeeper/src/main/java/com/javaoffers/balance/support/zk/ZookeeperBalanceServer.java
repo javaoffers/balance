@@ -401,7 +401,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
     @Override
     public void listenerServer() {
         BalanceServerConfiguration configuration = this.getBalanceServerConfiguration();
-        AbstractServerListener listener = configuration.getBalanceServerListener();
+        ServerConfigListener listener = configuration.getBalanceServerListener();
         if(listener == null){
             return;
         }

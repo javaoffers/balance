@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 既可以作为协调者，也可以作为参与者。但是二者只能为其一。作为一种代理。代替执行具体的逻辑
  * @author cao ming jie create by 2026/7/19
  */
-public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participant<BroadcastInfo> {
+public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participant<BroadcastInfo>, ServerRestartListener {
 
     private AbstractBalanceServer balanceServer;
 
@@ -54,7 +54,8 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         this.pid = balanceServer.getBalanceServerConfiguration().getParticipantId();
         BalanceMetaInfo balanceMetaInfo = balanceServer.getBalanceServerConfiguration().getBalanceMetaInfo();
         this.jobManager = jobManager;
-        jobBalanceStateInfo.setBalanceName(balanceMetaInfo.getBalanceName());
+        this.jobBalanceStateInfo.setBalanceName(balanceMetaInfo.getBalanceName());
+        this.balanceServer.addServerRestartListener(this);
 
     }
 
@@ -215,7 +216,7 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
             List<Integer> list = this.balanceServer.getParticipantMetaInfo().getShardingNums();
             ExecutorService executorService = this.jobManager.getExecutorService();
             this.submit = new JobFuture();
-            executorService.submit(() -> {
+            Future<?> future = executorService.submit(() -> {
                 JobStatue job = null;
                 try {
                     job = this.balanceJob.job(jobId, list);
@@ -225,6 +226,16 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                 }
                 this.balanceServer.work(new ParticipantJobStatueTask(this.balanceServer, job, this.submit));
             });
+            this.submit.setFuture(future);
         }
+    }
+
+    @Override
+    public void notify(AbstractBalanceServer balanceServer) {
+        //服务重启要去掉调度.
+        if(submit != null){
+            submit.cancel();
+        }
+        submit = null;
     }
 }

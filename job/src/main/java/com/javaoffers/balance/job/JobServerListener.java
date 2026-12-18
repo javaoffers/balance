@@ -1,11 +1,11 @@
 package com.javaoffers.balance.job;
 
 import com.javaoffers.balance.core.AbstractBalanceServer;
-import com.javaoffers.balance.core.AbstractServerListener;
+import com.javaoffers.balance.core.ServerConfigListener;
 import com.javaoffers.balance.core.BalanceServerConfiguration;
 import com.javaoffers.balance.core.utils.GsonUtils;
 
-public class JobServerListener extends AbstractServerListener<JobBalanceConfig> {
+public class JobServerListener extends ServerConfigListener<JobBalanceConfig> {
 
     private CronJobSchedule cronJobSchedule;
 

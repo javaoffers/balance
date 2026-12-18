@@ -79,7 +79,7 @@ public class BalanceServerConfiguration {
     /**
      * 监听/balance-server/xx
      */
-    private AbstractServerListener serverListener;
+    private ServerConfigListener serverListener;
 
     /**
      * 补偿策略
@@ -221,11 +221,11 @@ public class BalanceServerConfiguration {
         this.participantFailLimit = participantFailLimit;
     }
 
-    public void setServerListener(AbstractServerListener serverListener){
+    public void setServerListener(ServerConfigListener serverListener){
         this.serverListener = serverListener;
     }
 
-    public AbstractServerListener getBalanceServerListener(){
+    public ServerConfigListener getBalanceServerListener(){
         return this.serverListener;
     }
 

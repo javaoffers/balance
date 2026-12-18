@@ -3,13 +3,18 @@ package com.javaoffers.balance.core;
 import com.google.gson.Gson;
 import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.core.task.ConsistencyCheckTask;
+import com.javaoffers.balance.core.task.ServerRestartListenerTask;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.core.utils.NetUtils;
 import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.role.Role;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -109,7 +114,12 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
     /**
      * 开始监听.
      */
-    private volatile boolean startServerListener;
+    private volatile boolean startConfigServerListener;
+
+    /**
+     * 每次重启的时候执行监听器
+     */
+    private final List<ServerRestartListener> restartListeners = new CopyOnWriteArrayList<>();
 
     public AbstractBalanceServer(BalanceServerConfiguration balanceServerConfiguration) {
         this.balanceServerConfiguration = balanceServerConfiguration;
@@ -149,8 +159,8 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
             listenerCoordinator(this.balanceServerConfiguration.getCoordinatorListener());
         }
 
-        if(!startServerListener){
-            startServerListener = true;
+        if(!startConfigServerListener){
+            startConfigServerListener = true;
             listenerServer();
         }
 
@@ -190,6 +200,7 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
             workExecutor.shutdownNow();
         }
         workExecutor = new ScheduledThreadPoolExecutor(1);
+        workExecutor.submit(new ServerRestartListenerTask(this));
         workExecutor.submit(new ConsistencyCheckTask(this, "Server"));
     }
 
@@ -416,6 +427,14 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
     public boolean isStart() {
         return start;
+    }
+
+    public void addServerRestartListener(ServerRestartListener listener){
+        this.restartListeners.add(listener);
+    }
+
+    public List<ServerRestartListener> getRestartListenersOnlyRead(){
+        return Collections.unmodifiableList(restartListeners);
     }
 
     /**
