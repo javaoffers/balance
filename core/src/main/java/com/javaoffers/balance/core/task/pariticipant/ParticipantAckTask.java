@@ -101,4 +101,11 @@ public class ParticipantAckTask extends ParticipantTask {
 
 
     }
+
+//    public String failDownMetaInfo(ParticipantMetaInfo participantMetaInfo){
+//        if(participantMetaInfo == null){
+//            return "";
+//        }
+//        GsonUtils.toJson(participantMetaInfo)
+//    }
 }

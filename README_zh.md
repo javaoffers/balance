@@ -134,6 +134,77 @@ public class MyBalanceJob implements BalanceJob {
 - `CronJobManagerSample` / `CronSample` — Cron 定时调度
 - `PrintJobSample` / `HelloJob` — 简单作业实现
 
+## Cron 定时调度
+
+基于 [Quartz](https://www.quartz-scheduler.org/) 的 Cron 表达式实现，由两个类组合使用：
+
+- `CronJobManager` —— 将一个 `BalanceJob` 与 Cron 表达式绑定。
+- `CronJobSchedule` —— 统一调度入口，可注册多个 `CronJobManager`、统一启动，并支持运行时重置表达式。
+
+```java
+ZookeeperBalanceServer server = /* 如上构造 */;
+
+// 用 Cron 表达式包装作业（每分钟执行一次）
+CronJobManager cronJobManager =
+        new CronJobManager(server, new MyBalanceJob(), "0 0/1 * * * ?");
+
+// 注册一个或多个作业后启动
+CronJobSchedule cronJobSchedule = new CronJobSchedule();
+cronJobSchedule.addCronJobManager(cronJobManager);
+cronJobSchedule.start();   // 启动 Quartz 调度器，内部触发 server.start()
+```
+
+**运行时动态重置**——无需重启即可更换已注册作业的表达式：
+
+```java
+cronJobSchedule.reset(balanceJob, balanceName, "0 0/5 * * * ?");
+```
+
+> 每个 Cron 触发点，只有 Coordinator（主）才会真正发起分片广播，Participant 仅待命接收。Quartz 调度器在每个节点本地运行，但分片广播由选出的主节点驱动。
+
+### Cron 表达式格式（Quartz）
+
+Quartz Cron 由 **6 或 7 个字段**组成，以空格分隔——比 Unix cron 多了「秒」位，粒度更细：
+
+| 位置 | 字段 | 取值范围 | 支持的特殊字符 |
+| --- | --- | --- | --- |
+| 1 | 秒 Seconds | `0-59` | `, - * /` |
+| 2 | 分 Minutes | `0-59` | `, - * /` |
+| 3 | 时 Hours | `0-23` | `, - * /` |
+| 4 | 日 Day-of-month | `1-31` | `, - * ? / L W` |
+| 5 | 月 Month | `1-12` 或 `JAN-DEC` | `, - * /` |
+| 6 | 周 Day-of-week | `1-7` 或 `SUN-SAT` | `, - * ? / L #` |
+| 7 | 年 Year（可选） | 留空 或 `1970-2099` | `, - * /` |
+
+特殊字符说明：
+
+| 字符 | 含义 |
+| --- | --- |
+| `*` | 任意值（该字段每个单位都触发）。 |
+| `?` | 「不指定具体值」——只能用于日或周中的一个，另一个必须为 `*` 或具体值。 |
+| `,` | 列出多个值，如 `MON,WED,FRI`。 |
+| `-` | 区间，如 `9-18`。 |
+| `/` | 步进：`起始/步长`，如 `0/15` 表示从 0 开始每 15 个单位一次。 |
+| `L` | 最后（Last）——当月最后一天，或 `6L` 表示最后一个周五。 |
+| `W` | 最近的工作日，如 `15W` 表示离 15 号最近的工作日。 |
+| `#` | 第几个周几，如 `6#3` 表示当月第 3 个周五。 |
+
+### 常用示例
+
+| 表达式 | 含义 |
+| --- | --- |
+| `0 0/1 * * * ?` | 每分钟 |
+| `0 0/5 * * * ?` | 每 5 分钟 |
+| `0 0 * * * ?` | 每整点 |
+| `0 0 12 * * ?` | 每天 12:00 |
+| `0 0 9-18 * * ?` | 9:00 到 18:00 每小时 |
+| `0 0 0 ? * MON` | 每周一 00:00 |
+| `0 0 12 ? * SUN` | 每周日 12:00 |
+| `0 30 10 L * ?` | 每月最后一天 10:30 |
+| `0 0 12 ? * 6#3` | 每月第 3 个周五 12:00 |
+
+> **注意：** Quartz 要求「日」和「周」不能同时指定——其中一个必须写成 `?`。这是写表达式时最常见的 `java.text.ParseException` 来源。
+
 ## 关键接口
 
 | 接口 | 职责 |

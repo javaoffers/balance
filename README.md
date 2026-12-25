@@ -134,6 +134,77 @@ More examples in the `sample` module:
 - `CronJobManagerSample` / `CronSample` — Cron scheduling
 - `PrintJobSample` / `HelloJob` — simple job implementations
 
+## Cron Scheduling
+
+Cron-based scheduling is built on [Quartz](https://www.quartz-scheduler.org/) cron expressions. Two classes compose the API:
+
+- `CronJobManager` — wraps one `BalanceJob` together with a cron expression.
+- `CronJobSchedule` — the unified scheduler entry point; registers multiple `CronJobManager`s, starts them together, and supports runtime re-scheduling.
+
+```java
+ZookeeperBalanceServer server = /* as above */;
+
+// Wrap the job with a cron expression (every minute)
+CronJobManager cronJobManager =
+        new CronJobManager(server, new MyBalanceJob(), "0 0/1 * * * ?");
+
+// Register one or more managers and start
+CronJobSchedule cronJobSchedule = new CronJobSchedule();
+cronJobSchedule.addCronJobManager(cronJobManager);
+cronJobSchedule.start();   // starts the Quartz scheduler and fires server.start()
+```
+
+**Dynamically rescheduling** at runtime — swap the expression of a registered job without restarting:
+
+```java
+cronJobSchedule.reset(balanceJob, balanceName, "0 0/5 * * * ?");
+```
+
+> Only the Coordinator (master) actually fires the balance job on each cron tick; Participants just stand by for the broadcast. The Quartz scheduler runs locally on every node, but the sharding broadcast is driven by the elected master.
+
+### Cron expression format (Quartz)
+
+Quartz cron has **6 or 7 fields** separated by whitespace — more granular than Unix cron because it includes seconds:
+
+| Position | Field | Range | Allowed special chars |
+| --- | --- | --- | --- |
+| 1 | Seconds | `0-59` | `, - * /` |
+| 2 | Minutes | `0-59` | `, - * /` |
+| 3 | Hours | `0-23` | `, - * /` |
+| 4 | Day-of-month | `1-31` | `, - * ? / L W` |
+| 5 | Month | `1-12` or `JAN-DEC` | `, - * /` |
+| 6 | Day-of-week | `1-7` or `SUN-SAT` | `, - * ? / L #` |
+| 7 | Year (optional) | empty or `1970-2099` | `, - * /` |
+
+Special characters:
+
+| Char | Meaning |
+| --- | --- |
+| `*` | Any value (every unit in that field). |
+| `?` | "No specific value" — used only in day-of-month **or** day-of-week; the other must be `*` or a value. |
+| `,` | List of values, e.g. `MON,WED,FRI`. |
+| `-` | Range, e.g. `9-18`. |
+| `/` | Increments: `start/increment`, e.g. `0/15` = every 15 starting at 0. |
+| `L` | Last — last day of month, or last weekday (`6L` = last Friday). |
+| `W` | Nearest weekday to a given day, e.g. `15W`. |
+| `#` | Nth weekday of month, e.g. `6#3` = 3rd Friday. |
+
+### Common examples
+
+| Expression | Meaning |
+| --- | --- |
+| `0 0/1 * * * ?` | Every minute |
+| `0 0/5 * * * ?` | Every 5 minutes |
+| `0 0 * * * ?` | Every hour on the hour |
+| `0 0 12 * * ?` | Every day at 12:00 |
+| `0 0 9-18 * * ?` | Every hour from 9:00 to 18:00 |
+| `0 0 0 ? * MON` | Every Monday at 00:00 |
+| `0 0 12 ? * SUN` | Every Sunday at 12:00 |
+| `0 30 10 L * ?` | 10:30 on the last day of every month |
+| `0 0 12 ? * 6#3` | 12:00 on the 3rd Friday of every month |
+
+> **Note:** Quartz requires that day-of-month and day-of-week are not both set — one of them must be `?`. This is the most common source of `java.text.ParseException` when writing expressions.
+
 ## Key Interfaces
 
 | Interface | Responsibility |
