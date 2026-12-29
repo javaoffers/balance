@@ -10,12 +10,16 @@ import com.javaoffers.balance.spi.BalanceServer;
 import com.javaoffers.balance.spi.Command;
 import com.javaoffers.balance.spi.role.Role;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -435,6 +439,33 @@ public abstract class AbstractBalanceServer implements BalanceServer<String> {
 
     public List<ServerRestartListener> getRestartListenersOnlyRead(){
         return Collections.unmodifiableList(restartListeners);
+    }
+
+    public boolean isWaitingBalanceTasks(Class balanceTask){
+        if(this.workExecutor != null
+           && this.workExecutor.getQueue() != null
+           && !this.workExecutor.getQueue().isEmpty()) {
+            //copy
+            ArrayList list = new ArrayList(this.workExecutor.getQueue());
+            for(Object o : list) {
+                try {
+                    Field callable = FutureTask.class.getDeclaredField("callable");
+                    callable.setAccessible(true);
+                    Object callableValue = callable.get(o);
+                    Field task = callableValue.getClass().getDeclaredField("task");
+                    task.setAccessible(true);
+                    Object value = task.get(callableValue);
+                    if(value.getClass() == balanceTask){
+                        return true;
+                    }
+                } catch (Exception e) {
+                    //ignore
+                }
+
+
+            }
+        }
+        return false;
     }
 
     /**

@@ -26,7 +26,8 @@ public class RunningBroadcastTask extends CoordinatorTask {
             CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
             Command lastBroadcastCommand = coordinatorMetaInfo.getLastBroadcastCommand();
             boolean canRun = (lastBroadcastCommand == Command.FINISH_SHARDING
-                    || lastBroadcastCommand == Command.FINISH_RUNNING_WORK_DONE);
+                    || lastBroadcastCommand == Command.FINISH_RUNNING_WORK_DONE)
+                && !balanceServer.isWaitingBalanceTasks(WaitWorkDoneTask.class);
             if( !canRun ){
                 System.out.println("running broadcast skip. the last command is not finish. lastBroadcastCommand:"+lastBroadcastCommand);
                 return;
