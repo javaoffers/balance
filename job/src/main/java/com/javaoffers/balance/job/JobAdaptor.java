@@ -82,7 +82,9 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
     public void runningBroadcast(AbstractBalanceServer balanceServer) throws BroadcastException {
         BalanceServerConfiguration configuration = balanceServer.getBalanceServerConfiguration();
         //注意这里的shardingNum不能用config.shardingNum. running阶段一定要用shardingDone阶段完成的shardingNum.
-        int shardingNum = balanceServer.getCoordinatorMetaInfo().getLastPartitionsDesignation().size();
+        CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
+        int shardingNum = coordinatorMetaInfo.getLastPartitionsDesignation().size()
+            + coordinatorMetaInfo.getLastFailShardingIds().size() ;
         curJobId = UUID.randomUUID().toString();
         this.balanceJob.prepare(curJobId, shardingNum);
         balanceServer.getCoordinatorMetaInfo().setExtObj(curJobId);
