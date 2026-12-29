@@ -123,9 +123,9 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
                         }
                     }
                     //剔除已经下线的。避免内存泄露
-                    for(String onlinePId : onlineParticipantIds.keySet()){
-                        if(!failParticipant.containsKey(onlinePId)){
-                            failParticipant.remove(onlinePId);
+                    for(String failPId : new HashSet<>(failParticipant.keySet())){
+                        if(!onlineParticipantIds.containsKey(failPId)){
+                            failParticipant.remove(failPId);
                         }
                     }
                     //移除异常的
