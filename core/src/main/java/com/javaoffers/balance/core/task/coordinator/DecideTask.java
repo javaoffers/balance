@@ -5,6 +5,7 @@ import com.javaoffers.balance.core.CoordinatorMetaInfo;
 import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.spi.Command;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
@@ -31,20 +32,31 @@ public class DecideTask extends CoordinatorTask {
         AbstractBalanceServer balanceServer = getBalanceServer();
         CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
         Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
-        //当前指定的分片数
+        //当前指定的分片数， 如果是负数，则不需要判断直接走re-pending即可
         int shardingNum = balanceServer.getBalanceServerConfiguration().getShardingNum();
 
         //检查当前的job的参与者个数所负责的总分片数
-        Set<Integer> lastShardingIds = coordinatorMetaInfo.getLastPartitionsDesignation().keySet();
-        if(lastShardingIds.size() != shardingNum) {
+        Map<Integer, String> lastPartitionsDesignation = coordinatorMetaInfo.getLastPartitionsDesignation();
+        Set<Integer> lastShardingIds = lastPartitionsDesignation.keySet();
+        int shardingNumOfDesi =  lastShardingIds.size() + coordinatorMetaInfo.getLastFailShardingIds().size();
+        if(shardingNumOfDesi != shardingNum) {
             balanceServer.work(new PendingBroadcastTask(balanceServer,"DecideTask-1-ShardingNumChanged"));
+            return;
+        }
+
+        //判断是否有机器下线，这个是最近一次广播分片的完整备份数据
+        Set<String> lastBroadcastPartitionIds = coordinatorMetaInfo.getLastBroadcastPartitionIds();
+        //当前在线的分片数据
+        Collection<String> onlinePartitionsDesignation = lastPartitionsDesignation.values();
+        if(lastBroadcastPartitionIds.size() != onlinePartitionsDesignation.size()) {
+            balanceServer.work(new PendingBroadcastTask(balanceServer,"DecideTask-1-PartitionNumChanged"));
             return;
         }
 
         //如果分片id存在缺失。即参与下线的时候也会删除与之关联的分片id。
         //极端情况：刚好在配置中心更改了shardingNUm的数量和下线了最右分片的参与者，
         // 剩下参与者和刚刚更改的shardingNum刚好匹配，这种场景也不用pending。
-        for(int i=0; i<shardingNum; i++) {
+        for(int i=0; i<shardingNumOfDesi; i++) {
             if(!lastShardingIds.contains(i)) {
                 balanceServer.work(new PendingBroadcastTask(balanceServer,"DecideTask-1-ShardingNumChanged"));
                 return;

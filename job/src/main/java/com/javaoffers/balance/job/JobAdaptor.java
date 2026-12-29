@@ -164,6 +164,8 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
             }
         }
         this.coordinator.finishRunning(balanceServer);
+        //表示此次任务执行完毕，清空curId.
+        this.curJobId = null;
 
     }
 
@@ -172,7 +174,9 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         for(Integer shardingId : failShardingNums){
             failInfo.put(shardingId, coordinatorMetaInfo.getLastFailShardingParticipantId(shardingId));
         }
-        this.balanceJob.fail(curJobId, failInfo);
+        if(curJobId != null){
+            this.balanceJob.fail(curJobId, failInfo);
+        }
     }
 
     @Override
@@ -187,6 +191,8 @@ public class JobAdaptor implements Coordinator<AbstractBalanceServer>, Participa
         }finally {
             //clean
             coordinatorMetaInfo.setLastFailShardingIds(new HashMap<>());
+            //表示此次任务执行完毕，清空curId.
+            this.curJobId = null;
         }
 
     }
