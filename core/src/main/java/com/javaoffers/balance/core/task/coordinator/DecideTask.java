@@ -64,9 +64,13 @@ public class DecideTask extends CoordinatorTask {
             }
         }
         //当前执行job的参与者个数
+        long allWorkNum = onlineParticipantIds.size();
         long workingNum = onlineParticipantIds.values().stream().filter(command -> command != Command.NODE).count();
         //分片数量和参与者数量保持一致，不需要pending. 要避免多余的参与者导致分片。
-        if(workingNum != shardingNum){
+        long remainingShardingNum = shardingNum - workingNum; //每个参与者分一个，是否存在剩余.
+        long willShardingNum = allWorkNum - workingNum; //是否存在多余的参与者.
+        //有多余的参与者可以扩容使用.
+        if(willShardingNum > 0 && remainingShardingNum > 0){
             balanceServer.work(new PendingBroadcastTask(balanceServer,"DecideTask-"+shardingNum));
             return;
         }

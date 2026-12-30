@@ -216,6 +216,60 @@ Quartz Cron 由 **6 或 7 个字段**组成，以空格分隔——比 Unix cron
 | `Balance` / `ConsistentBalance` | 分片策略。 |
 | `BalanceJob` | 作业生命周期：`prepare → job → recoup → done/fail`。 |
 
+## 状态机与一致性
+
+### 协调者状态流转
+
+协调者用 `lastBroadcastCommand` 记录当前所处状态。所有状态迁移由单线程 `workExecutor` 串行执行的任务驱动，避免并发冲突。一轮正常调度经历如下状态：
+
+```mermaid
+stateDiagram-v2
+    [*] --> NODE
+    NODE --> PENDING: pendingBroadcast
+    PENDING --> SHARDING: 全员 PENDING_DONE
+    SHARDING --> FINISH_SHARDING: 全员 SHARDING_DONE
+    FINISH_SHARDING --> RUNNING: cron 触发
+    RUNNING --> FINISH_RUNNING_STARTED: 全员 RUNNING_STARTED
+    FINISH_RUNNING_STARTED --> FINISH_RUNNING_WORK_DONE: 全员 RUNNING_WORK_DONE
+    FINISH_RUNNING_WORK_DONE --> RUNNING: cron 触发下一轮
+    RUNNING --> FAIL_RUNNING_WORK_DONE: 全部参与者下线
+    FINISH_RUNNING_STARTED --> FAIL_RUNNING_WORK_DONE: 全部参与者下线
+```
+
+| 状态 | 含义 | 期望的参与者 ACK | 全员 ACK 后 |
+| --- | --- | --- | --- |
+| `PENDING` | 预备分片，通知参与者停止 | `PENDING_DONE` | → `SHARDING` |
+| `SHARDING` | 下发分片结果 | `SHARDING_DONE` | → `FINISH_SHARDING` |
+| `FINISH_SHARDING` | 分片完成，等待 cron | — | → `RUNNING` |
+| `RUNNING` | 通知开始执行 | `RUNNING_STARTED` | → `FINISH_RUNNING_STARTED` |
+| `FINISH_RUNNING_STARTED` | 参与者执行作业中 | `RUNNING_WORK_DONE` | → `FINISH_RUNNING_WORK_DONE`（调 `done`/`recoup`） |
+| `FINISH_RUNNING_WORK_DONE` | 一轮完成 | — | 等待下一轮 cron |
+| `FAIL_RUNNING_WORK_DONE` | 整轮失败 | — | 调 `fail` |
+
+每个广播阶段挂一个 30s 超时检查（`TimeOutBroadcastCheckTask`），超时未收齐 ACK 则重新 re-pending；每 10 次超时触发一次 `ConsistencyCheckTask` 全量对齐。
+
+### 成员变更打断与「FINISH 丢失」
+
+`RUNNING` 阶段（`FINISH_RUNNING_STARTED`，参与者正在执行作业）若发生参与者加入/退出，`DecideTask` 会判定需要重新分片并 re-pending。此时参与者状态会分裂：
+
+- 已完成作业的参与者收到新 `PENDING` → 回 `PENDING_DONE`
+- 仍在执行作业的参与者 → 回 `WORKING`，协调者进入 `SKIP_TIME_OUT_CHECK` 并启动 `WaitWorkDoneTask` 等待其完成
+
+当还在跑的参与者陆续完成、上报 `RUNNING_WORK_DONE` 后，`WaitWorkDoneTask` 发起下一轮 re-pending。**这一轮被打断的旧作业不会再进入 `FINISH_RUNNING_WORK_DONE`**——即旧 `jobId` 的 `done()/recoup()/fail()` 不会被调用，成为孤儿 jobId。
+
+**但这不影响最终一致性**：
+
+1. 新一轮的 `shardingBroadcast` 会把全部 `shardingNum` 个分片**整体重新分配**给当前在线参与者（含新成员）；
+2. 新一轮的 `runningBroadcast` 用新 `jobId` 重新执行全部分片（含旧轮次已完成和失败的）；
+3. 新一轮最终会正常走到 `FINISH_RUNNING_WORK_DONE`，调用 `done(新jobId)` / `recoup(新jobId)` 覆盖所有分片。
+
+因此旧轮次的 FINISH 被丢弃是安全的——分片数据不会丢，只是被重做一次。
+
+**对作业实现的约束**：
+
+- 作业应能容忍重复执行（框架本不保证幂等，`recoup` 文档亦如此声明）；
+- `BalanceJob` 实现需容忍「`prepare(id)` 之后不一定有对应的 `done(id)/fail(id)`」——被成员变更打断的轮次会成为孤儿 jobId，由新一轮覆盖。
+
 ## 配置项（`BalanceServerConfiguration`）
 
 | 字段 | 说明 |

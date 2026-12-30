@@ -216,6 +216,60 @@ Special characters:
 | `Balance` / `ConsistentBalance` | Sharding strategies. |
 | `BalanceJob` | Job lifecycle: `prepare → job → recoup → done/fail`. |
 
+## State Machine & Consistency
+
+### Coordinator state transitions
+
+The coordinator records its current state in `lastBroadcastCommand`. All transitions are driven by tasks executed serially by a single-thread `workExecutor`, avoiding concurrency issues. One normal scheduling round goes through:
+
+```mermaid
+stateDiagram-v2
+    [*] --> NODE
+    NODE --> PENDING: pendingBroadcast
+    PENDING --> SHARDING: all PENDING_DONE
+    SHARDING --> FINISH_SHARDING: all SHARDING_DONE
+    FINISH_SHARDING --> RUNNING: cron fires
+    RUNNING --> FINISH_RUNNING_STARTED: all RUNNING_STARTED
+    FINISH_RUNNING_STARTED --> FINISH_RUNNING_WORK_DONE: all RUNNING_WORK_DONE
+    FINISH_RUNNING_WORK_DONE --> RUNNING: cron fires next round
+    RUNNING --> FAIL_RUNNING_WORK_DONE: all participants gone
+    FINISH_RUNNING_STARTED --> FAIL_RUNNING_WORK_DONE: all participants gone
+```
+
+| State | Meaning | Expected participant ACK | After all ACK |
+| --- | --- | --- | --- |
+| `PENDING` | Pre-shard; tell participants to stop | `PENDING_DONE` | → `SHARDING` |
+| `SHARDING` | Deliver shard result | `SHARDING_DONE` | → `FINISH_SHARDING` |
+| `FINISH_SHARDING` | Sharding done, await cron | — | → `RUNNING` |
+| `RUNNING` | Tell participants to start | `RUNNING_STARTED` | → `FINISH_RUNNING_STARTED` |
+| `FINISH_RUNNING_STARTED` | Participants executing jobs | `RUNNING_WORK_DONE` | → `FINISH_RUNNING_WORK_DONE` (calls `done`/`recoup`) |
+| `FINISH_RUNNING_WORK_DONE` | Round complete | — | await next cron |
+| `FAIL_RUNNING_WORK_DONE` | Round failed | — | calls `fail` |
+
+Every broadcast stage attaches a 30s timeout check (`TimeOutBroadcastCheckTask`); if ACKs are not collected in time it re-pends. Every 10th timeout triggers a `ConsistencyCheckTask` that re-aligns the whole cluster.
+
+### Membership-change interruption & "lost FINISH"
+
+If participants join/leave during the `RUNNING` phase (`FINISH_RUNNING_STARTED`, jobs executing), `DecideTask` decides re-sharding is needed and re-pends. Participant states then split:
+
+- Participants whose job already finished receive the new `PENDING` → reply `PENDING_DONE`
+- Participants still executing → reply `WORKING`; the coordinator enters `SKIP_TIME_OUT_CHECK` and starts `WaitWorkDoneTask` to wait for them
+
+As the still-running participants finish and report `RUNNING_WORK_DONE`, `WaitWorkDoneTask` kicks off the next re-pending. **The interrupted old round never reaches `FINISH_RUNNING_WORK_DONE`** — i.e. `done()/recoup()/fail()` for the old `jobId` are not called; it becomes an orphan jobId.
+
+**But this does not break eventual consistency**:
+
+1. The new round's `shardingBroadcast` redistributes **all** `shardingNum` shards across the current online participants (including the new member);
+2. The new round's `runningBroadcast` re-executes all shards under a new `jobId` (including ones the old round already finished or failed);
+3. The new round eventually reaches `FINISH_RUNNING_WORK_DONE` and calls `done(newId)` / `recoup(newId)`, covering every shard.
+
+So dropping the old round's FINISH is safe — no shard data is lost, it is simply re-executed once.
+
+**Constraints on your job implementation**:
+
+- The job must tolerate re-execution (the framework does not guarantee idempotency, as the `recoup` docs state);
+- `BalanceJob` implementations must tolerate "`prepare(id)` is not always paired with a `done(id)/fail(id)`" — a round interrupted by a membership change becomes an orphan jobId, covered by the new round.
+
 ## Configuration (`BalanceServerConfiguration`)
 
 | Field | Description |
