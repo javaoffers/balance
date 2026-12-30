@@ -248,6 +248,38 @@ stateDiagram-v2
 
 每个广播阶段挂一个 30s 超时检查（`TimeOutBroadcastCheckTask`），超时未收齐 ACK 则重新 re-pending；每 10 次超时触发一次 `ConsistencyCheckTask` 全量对齐。
 
+### re-pending：回到 PENDING 重新来过
+
+下列任意一种情况都会让协调者回到 `PENDING`、用新的 seq 重新走一轮分片广播（旧 seq 的 ACK 全部作废）：
+
+```mermaid
+stateDiagram-v2
+    direction TB
+    PENDING --> SHARDING: 全员 PENDING_DONE
+    SHARDING --> FINISH_SHARDING: 全员 SHARDING_DONE
+    FINISH_SHARDING --> RUNNING: cron
+    RUNNING --> FINISH_RUNNING_STARTED: 全员 RUNNING_STARTED
+    FINISH_RUNNING_STARTED --> FINISH_RUNNING_WORK_DONE: 全员 RUNNING_WORK_DONE
+
+    PENDING --> PENDING: 30s 超时未收齐 ACK
+    SHARDING --> PENDING: 30s 超时 / 成员变更
+    RUNNING --> PENDING: 30s 超时 / 成员变更
+    FINISH_RUNNING_STARTED --> PENDING: 成员变更 (DecideTask)
+
+    PENDING --> SKIP_TIME_OUT_CHECK: 收到 WORKING (作业未完成)
+    SKIP_TIME_OUT_CHECK --> PENDING: WaitWorkDoneTask 作业完成
+```
+
+| 触发场景 | 来源 | 说明 |
+| --- | --- | --- |
+| 30s 超时 | `TimeOutBroadcastCheckTask` | PENDING/SHARDING/RUNNING 任一阶段未在 30s 内收齐期望 ACK → re-pending |
+| 成员变更 | `NewAddParticipantTask` / `ParticipantExitTask` → `DecideTask` | 参与者加入或退出，分片归属需要重新计算 |
+| 作业未完成 | `AccessParticipantAckTask` 收到 `WORKING` → `SKIP_TIME_OUT_CHECK` | RUNNING 期间成员变更，仍在跑的参与者回 `WORKING`，先等其完成再 re-pending |
+| seq 落后 | `AccessParticipantAckTask` 收到 `LOW_SEQ` | 参与者 seq 高于协调者，协调者 `casBroadcastSeq` 拉高后再 re-pending |
+| 一致性兜底 | `ConsistencyCheckTask` → `DecideTask` | ZK 重连 / 每 10 次超时，全量对齐在线参与者后视情况 re-pending |
+
+`PENDING → SKIP_TIME_OUT_CHECK → PENDING` 这条子流程就是下一节「成员变更打断」要展开的"丢 FINISH 但最终一致"路径。
+
 ### 成员变更打断与「FINISH 丢失」
 
 `RUNNING` 阶段（`FINISH_RUNNING_STARTED`，参与者正在执行作业）若发生参与者加入/退出，`DecideTask` 会判定需要重新分片并 re-pending。此时参与者状态会分裂：

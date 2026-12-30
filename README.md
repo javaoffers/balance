@@ -248,6 +248,38 @@ stateDiagram-v2
 
 Every broadcast stage attaches a 30s timeout check (`TimeOutBroadcastCheckTask`); if ACKs are not collected in time it re-pends. Every 10th timeout triggers a `ConsistencyCheckTask` that re-aligns the whole cluster.
 
+### re-pending: going back to PENDING and starting over
+
+Any of the following sends the coordinator back to `PENDING` and re-runs the sharding broadcast with a new seq (all ACKs for the old seq are discarded):
+
+```mermaid
+stateDiagram-v2
+    direction TB
+    PENDING --> SHARDING: all PENDING_DONE
+    SHARDING --> FINISH_SHARDING: all SHARDING_DONE
+    FINISH_SHARDING --> RUNNING: cron
+    RUNNING --> FINISH_RUNNING_STARTED: all RUNNING_STARTED
+    FINISH_RUNNING_STARTED --> FINISH_RUNNING_WORK_DONE: all RUNNING_WORK_DONE
+
+    PENDING --> PENDING: 30s timeout, ACKs not collected
+    SHARDING --> PENDING: 30s timeout / membership change
+    RUNNING --> PENDING: 30s timeout / membership change
+    FINISH_RUNNING_STARTED --> PENDING: membership change (DecideTask)
+
+    PENDING --> SKIP_TIME_OUT_CHECK: receives WORKING (job unfinished)
+    SKIP_TIME_OUT_CHECK --> PENDING: WaitWorkDoneTask jobs done
+```
+
+| Trigger | Source | Notes |
+| --- | --- | --- |
+| 30s timeout | `TimeOutBroadcastCheckTask` | Any of PENDING/SHARDING/RUNNING not collecting expected ACKs in 30s → re-pending |
+| Membership change | `NewAddParticipantTask` / `ParticipantExitTask` → `DecideTask` | A participant joined or left; shard ownership must be recomputed |
+| Job unfinished | `AccessParticipantAckTask` receives `WORKING` → `SKIP_TIME_OUT_CHECK` | Membership change during RUNNING; still-running participants reply `WORKING`, wait for them to finish, then re-pending |
+| seq behind | `AccessParticipantAckTask` receives `LOW_SEQ` | A participant's seq is higher than the coordinator's; coordinator `casBroadcastSeq` raises it, then re-pending |
+| Consistency fallback | `ConsistencyCheckTask` → `DecideTask` | ZK reconnect / every 10th timeout; re-aligns online participants and re-pends if needed |
+
+The `PENDING → SKIP_TIME_OUT_CHECK → PENDING` sub-flow is the "lost FINISH but eventually consistent" path expanded in the next section.
+
 ### Membership-change interruption & "lost FINISH"
 
 If participants join/leave during the `RUNNING` phase (`FINISH_RUNNING_STARTED`, jobs executing), `DecideTask` decides re-sharding is needed and re-pends. Participant states then split:
