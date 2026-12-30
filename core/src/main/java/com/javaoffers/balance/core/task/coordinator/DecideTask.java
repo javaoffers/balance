@@ -6,6 +6,7 @@ import com.javaoffers.balance.core.task.BalanceTask;
 import com.javaoffers.balance.spi.Command;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -47,7 +48,7 @@ public class DecideTask extends CoordinatorTask {
         //判断是否有机器下线，这个是最近一次广播分片的完整备份数据
         Set<String> lastBroadcastPartitionIds = coordinatorMetaInfo.getLastBroadcastPartitionIds();
         //当前在线的分片数据
-        Collection<String> onlinePartitionsDesignation = lastPartitionsDesignation.values();
+        Set<String> onlinePartitionsDesignation = new HashSet<>(lastPartitionsDesignation.values());
         if(lastBroadcastPartitionIds.size() != onlinePartitionsDesignation.size()) {
             balanceServer.work(new PendingBroadcastTask(balanceServer,"DecideTask-1-PartitionNumChanged"));
             return;
