@@ -6,6 +6,8 @@ import com.javaoffers.balance.core.ParticipantAckInfo;
 import com.javaoffers.balance.core.utils.GsonUtils;
 import com.javaoffers.balance.spi.Command;
 import java.util.Set;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -102,9 +104,11 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                         break;
                     }
                     //进入WORKING 状态的只能是从PENDING-WORKING.
-                    //协调者希望所有参与者进入pending。参与者首先会取消下次调度。然后判断当前状态为
+                    //协调者希望所有参与者进入pending。参与者首先会取消下次pending调度。
                     balanceServer.work(new FinishBroadcastTask(balanceServer, Command.SKIP_TIME_OUT_CHECK));
-                    balanceServer.work(new WaitWorkDoneTask(balanceServer), TimeOutBroadcastCheckTask.WAITE_SECOND_30);
+                    if(!balanceServer.isWaitingBalanceTasks(WaitWorkDoneTask.class)){
+                        balanceServer.work(new WaitWorkDoneTask(balanceServer), TimeOutBroadcastCheckTask.WAITE_SECOND_30);
+                    }
                 }
                 break;
 
@@ -112,7 +116,7 @@ public class AccessParticipantAckTask extends CoordinatorTask {
                 if(lastPartitionsDesignation.values().contains(remoteParticipantId)){
                     balanceServer.work(new RunningWorkFailCheckTask(balanceServer, this.participantAckInfo));
                     for(String parcId : lastPartitionsDesignation.values()){
-                        if( onlineParticipantIds.get(parcId) != Command.RUNNING_WORK_DONE){
+                        if(onlineParticipantIds.get(parcId).isRunning() && onlineParticipantIds.get(parcId) != Command.RUNNING_WORK_DONE){
                             return;
                         }
                     }

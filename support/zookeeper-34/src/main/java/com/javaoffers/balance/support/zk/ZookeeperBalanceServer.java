@@ -51,7 +51,7 @@ public class ZookeeperBalanceServer extends AbstractBalanceServer {
                                              balanceServiceName, id, id,
                                              (CoordinatorListener) new CoordinatorListenerImpl(),
                                              (ParticipantListener) new ParticipantListenerImpl(),
-                                             balanceCoordinator, balanceParticipant, 10));
+                                             balanceCoordinator, balanceParticipant, 120));
         this.curatorFramework = curatorFramework;
         if (this.curatorFramework.getState() != CuratorFrameworkState.STARTED) {
             throw new IllegalArgumentException("CuratorFrameworkState is not started");

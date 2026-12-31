@@ -36,15 +36,16 @@ public class WaitWorkDoneTask extends CoordinatorTask{
         AbstractBalanceServer balanceServer = getBalanceServer();
         try {
             CoordinatorMetaInfo coordinatorMetaInfo = balanceServer.getCoordinatorMetaInfo();
-            Map<String, Command> onlineParticipantIds = coordinatorMetaInfo.getOnlineParticipantIds();
-            Collection<Command> values = onlineParticipantIds.values();
-            for(Command cmd : values) {
-                if(cmd == Command.WORKING && this.checkCount <= configuration.getWaitDoneLimit()){
-                    this.checkCount++;
-                    balanceServer.work(this, TimeOutBroadcastCheckTask.WAITE_SECOND_30);
-                    return;
-                }
+            Command broadcastCommand = coordinatorMetaInfo.getLastBroadcastCommand();
+
+            if(broadcastCommand.isRunning() && this.checkCount <= configuration.getWaitDoneLimit()){
+                this.checkCount++;
+                balanceServer.work(this, TimeOutBroadcastCheckTask.WAITE_SECOND_30);
+                return;
             }
+
+            //超过 WaitDoneLimit 强制性pending. WaitDoneLimit 指在任务runing的过程中发生了分片事件。
+            //但是需要保证runing运行完成后才能pending. 需要等待任务的最大时间。
             balanceServer.work(new PendingBroadcastTask(balanceServer,"WaitWorkDoneTask"));
         }catch (Exception e) {
             e.printStackTrace();
